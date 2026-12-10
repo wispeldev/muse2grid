@@ -44,7 +44,22 @@ log = logging.getLogger("muse-mcp")
 
 MUSE2API_URL = os.environ.get("MUSE2API_URL", "http://127.0.0.1:18610").rstrip("/")
 MUSE2API_HOME = Path(os.environ.get("MUSE2API_HOME", str(Path(__file__).resolve().parent)))
-MEDIA_DIR = MUSE2API_HOME / "data" / "media"
+def _resolve_media_dir() -> Path:
+    env_out = os.environ.get("MUSE2API_OUTPUT_DIR", "").strip()
+    if env_out:
+        return Path(os.path.expanduser(env_out)).resolve()
+    pref = MUSE2API_HOME / "data" / "output_dir.txt"
+    if pref.is_file():
+        try:
+            val = pref.read_text(encoding="utf-8").strip()
+            if val:
+                return Path(os.path.expanduser(val)).resolve()
+        except OSError:
+            pass
+    return MUSE2API_HOME / "data" / "media"
+
+
+MEDIA_DIR = _resolve_media_dir()
 OUTPUTS_DIR = MUSE2API_HOME / "data" / "outputs"
 PENDING_TASKS_FILE = MUSE2API_HOME / "data" / "mcp_pending_tasks.json"
 
@@ -212,7 +227,7 @@ async def _api_request(
             "ok": False,
             "code": "server_offline",
             "retryable": False,
-            "error": f"muse2api sunucusu ({MUSE2API_URL}) kapalı. baslat.bat ile başlatın.",
+            "error": f"Muse2Grid server ({MUSE2API_URL}) is offline. Start it via the system tray or: python -m uvicorn app:app --host 127.0.0.1 --port 18610",
         }
     except httpx.TimeoutException as exc:
         return None, {
@@ -1156,7 +1171,7 @@ async def _stream_chat_worker(
             except httpx.ConnectError:
                 state.update({
                     "status": "failed", "ok": False, "code": "server_offline", "retryable": False,
-                    "error": f"muse2api sunucusu ({MUSE2API_URL}) kapalı. baslat.bat ile başlatın.",
+                    "error": f"Muse2Grid server ({MUSE2API_URL}) is offline. Start it via the system tray or: python -m uvicorn app:app --host 127.0.0.1 --port 18610",
                 })
                 return
             except httpx.ReadTimeout:

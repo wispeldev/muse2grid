@@ -123,8 +123,16 @@ fn read_env(root: &Path) -> HashMap<String, String> {
     map
 }
 
+fn connect_host(host: &str) -> &str {
+    match host.trim() {
+        "" | "0.0.0.0" | "::" | "localhost" => "127.0.0.1",
+        other => other,
+    }
+}
+
 fn port_open(host: &str, port: u16) -> bool {
-    let addr_str = format!("{host}:{port}");
+    let h = connect_host(host);
+    let addr_str = format!("{h}:{port}");
     if let Ok(addr) = addr_str.parse::<SocketAddr>() {
         TcpStream::connect_timeout(&addr, Duration::from_millis(300)).is_ok()
     } else {
@@ -137,12 +145,11 @@ fn timestamp_hms() -> String {
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_secs();
-    // Local Turkey UTC+3 display fallback
-    let local = (secs + 3 * 3600) % 86400;
-    let h = local / 3600;
-    let m = (local % 3600) / 60;
-    let s = local % 60;
-    format!("{h:02}:{m:02}:{s:02}")
+    let utc = secs % 86400;
+    let h = utc / 3600;
+    let m = (utc % 3600) / 60;
+    let s = utc % 60;
+    format!("{h:02}:{m:02}:{s:02}Z")
 }
 
 fn append_log_file(log_path: &Path, line: &str) {
@@ -293,14 +300,14 @@ fn update_tray_visuals(st: &mut AppState) {
         st.mode = Mode::Headless;
     }
     let (icon, tip) = match st.mode {
-        Mode::Stopped => (st.icon_stopped, "Muse2Grid · Kapalı (0 MB Chrome)".to_string()),
+        Mode::Stopped => (st.icon_stopped, "Muse2Grid · Stopped (0 MB Chrome)".to_string()),
         Mode::Headless => (
             st.icon_headless,
-            format!("Muse2Grid · Aktif (Gizli Mod · :{})", st.port),
+            format!("Muse2Grid · Running (Headless · :{})", st.port),
         ),
         Mode::Visible => (
             st.icon_visible,
-            format!("Muse2Grid · Aktif (Görünür Mod · :{})", st.port),
+            format!("Muse2Grid · Running (Visible · :{})", st.port),
         ),
     };
     unsafe {
@@ -396,12 +403,13 @@ fn start_server_async(state_arc: Arc<Mutex<AppState>>, headless: bool, open_pane
             .current_dir(&root)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
-            .creation_flags(CREATE_NO_WINDOW)
-            .env("MUSE2API_HEADLESS", if headless { "1" } else { "0" })
-            .env("PYTHONUNBUFFERED", "1");
+            .creation_flags(CREATE_NO_WINDOW);
             for (k, v) in env_map {
                 cmd.env(k, v);
             }
+            cmd.env("MUSE2API_HEADLESS", if headless { "1" } else { "0" })
+                .env("MUSE_VISIBLE_BROWSER", if headless { "0" } else { "1" })
+                .env("PYTHONUNBUFFERED", "1");
 
             append_log_file(
                 &log_file,
@@ -454,13 +462,14 @@ fn start_server_async(state_arc: Arc<Mutex<AppState>>, headless: bool, open_pane
         if open_panel {
             let url = {
                 let st = state_arc.lock().unwrap();
+                let h = connect_host(&st.host);
                 if st.api_key.is_empty() {
-                    format!("http://{}:{}/admin", st.host, st.port)
+                    format!("http://{}:{}/admin", h, st.port)
                 } else {
-                    format!("http://{}:{}/admin?key={}", st.host, st.port, st.api_key)
+                    format!("http://{}:{}/admin?key={}", h, st.port, st.api_key)
                 }
             };
-            append_log_file(&log_file, &format!("Opening dashboard: http://{host}:{port}/admin"));
+            append_log_file(&log_file, &format!("Opening dashboard: http://{}:{}/admin", connect_host(&host), port));
             open_url(&url);
         }
     });
@@ -472,15 +481,15 @@ fn open_logs_viewer(state_arc: &Arc<Mutex<AppState>>) {
         (st.root.clone(), st.log_file.clone())
     };
     let html_path = root.join("data").join("session_logs.html");
-    let content = fs::read_to_string(&log_file).unwrap_or_else(|_| "Henüz log yok.".to_string());
+    let content = fs::read_to_string(&log_file).unwrap_or_else(|_| "No logs yet.".to_string());
     let escaped = content
         .replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;");
     let html = format!(
         r#"<!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><meta http-equiv="refresh" content="3">
-<title>Muse2Grid — Oturum Logları</title>
+<html lang="en"><head><meta charset="utf-8">
+<title>Muse2Grid — Session Logs</title>
 <style>
   body{{margin:0;background:#09090b;color:#d4d4d8;font-family:"Cascadia Mono",Consolas,monospace;}}
   .top{{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:#111113;border-bottom:1px solid rgba(255,255,255,.08);font-family:"Segoe UI",sans-serif;}}
@@ -489,8 +498,8 @@ fn open_logs_viewer(state_arc: &Arc<Mutex<AppState>>) {
   .btn:hover{{background:#27272a}}
   pre{{margin:0;padding:16px 18px;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word}}
 </style></head><body>
-<div class="top"><span class="brand">Muse2Grid — Canlı Oturum Logları (3 sn oto-yenileme)</span>
-<button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('lg').textContent);this.textContent='Kopyalandı'">Kopyala</button></div>
+<div class="top"><span class="brand">Muse2Grid — Session Logs</span>
+<button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('lg').textContent);this.textContent='Copied'">Copy</button></div>
 <pre id="lg">{escaped}</pre>
 <script>window.scrollTo(0, document.body.scrollHeight);</script>
 </body></html>"#
@@ -573,6 +582,7 @@ unsafe extern "system" fn wnd_proc(
                     }
                     ID_LOGS => open_logs_viewer(state_arc),
                     ID_QUIT => {
+                        stop_server_sync(state_arc);
                         remove_tray_icon(hwnd);
                         PostQuitMessage(0);
                     }
@@ -679,7 +689,7 @@ fn main() {
         }));
         let _ = STATE.set(Arc::clone(&st));
 
-        set_tray_icon(hwnd, icon_stopped, "Muse2Grid · Kapalı", true);
+        set_tray_icon(hwnd, icon_stopped, "Muse2Grid · Stopped", true);
         {
             let mut guard = st.lock().unwrap();
             update_tray_visuals(&mut guard);

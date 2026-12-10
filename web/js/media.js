@@ -219,7 +219,7 @@ async function delSingleMedia(name){
       loadMedia();
     }
   }catch(e){
-    toast('DeleteFailed：' + e.message, 'bad');
+    toast('Delete failed: ' + e.message, 'bad');
   }
 }
 

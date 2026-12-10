@@ -16,6 +16,8 @@ import logging
 import os
 import re
 import queue
+import shutil
+import subprocess
 import threading
 import time
 import uuid
@@ -74,7 +76,7 @@ def _seed_overload_from_tasks(tasks, now: float | None = None):
     newest = 0.0
     for task in tasks:
         text = f"{task.get('error') or ''} {task.get('last_error') or ''}"
-        if "Media service temporarily unavailable" not in text:
+        if "media service temporarily unavailable" not in text.lower():
             continue
         try:
             newest = max(newest, float(task.get("updated_at") or 0))
@@ -97,7 +99,7 @@ if not log.handlers:
     log.addHandler(_h)
 
 CFG.ensure_dirs()
-app = FastAPI(title="muse2api", version="1.6.12")
+app = FastAPI(title="muse2grid", version="2.0.0")
 
 # Cookie muse.ai
 # chrome-extension://
@@ -1171,7 +1173,7 @@ def _refresh_quota_inline(acc_id: str) -> dict | None:
             acc = store.get_account(acc_id)
             in_cd = store.is_account_in_cooldown(acc) if acc else False
             log.info(
-                "【Hızlı Kota】%s: weekly=%s%% reset=%s extra=%s cooldown=%s (%.2fs)",
+                "[Hızlı Kota]%s: weekly=%s%% reset=%s extra=%s cooldown=%s (%.2fs)",
                 acc.get("label") if acc else acc_id,
                 q.get("weekly_used_pct"),
                 q.get("weekly_reset"),
@@ -1180,9 +1182,9 @@ def _refresh_quota_inline(acc_id: str) -> dict | None:
                 dt,
             )
             return q
-        log.info("【Hızlı Kota】%s okunamadi (%.2fs, found=False)", acc_id, time.monotonic() - t0)
+        log.info("[Hızlı Kota]%s okunamadi (%.2fs, found=False)", acc_id, time.monotonic() - t0)
     except Exception as exc:  # noqa: BLE001
-        log.info("【Hızlı Kota】%s atlandi: %s", acc_id, exc)
+        log.info("[Hızlı Kota]%s atlandi: %s", acc_id, exc)
     return None
 
 
@@ -2304,7 +2306,7 @@ async def anthropic_messages(req: AnthropicMessagesRequest, response: Response =
                         else:
                             text_blocks.append("[Tool Result]\n" + str(content_sub or ""))
                     elif block.get("type") == "tool_use":
-                        text_blocks.append(f"[Call Tool {block.get('name')}】: {json.dumps(block.get('input') or {}, ensure_ascii=False)}")
+                        text_blocks.append(f"[Call Tool {block.get('name')}]: {json.dumps(block.get('input') or {}, ensure_ascii=False)}")
                 elif isinstance(block, str):
                     text_blocks.append(block)
             text = "\n".join(text_blocks)
@@ -3299,9 +3301,9 @@ async def run_keepalive_all(force: bool = False) -> dict:
                                 return None
                         q_res = await asyncio.to_thread(_check_cd_reset)
                         if q_res:
-                            log.info("【Soğuma Kontrolü】%s: weekly_used_pct=%s", label, q_res.get("weekly_used_pct"))
+                            log.info("[Soğuma Kontrolü]%s: weekly_used_pct=%s", label, q_res.get("weekly_used_pct"))
                     except Exception as exc:  # noqa: BLE001
-                        log.warning("【Soğuma Kontrolü】%s kontrol hatası: %s", label, exc)
+                        log.warning("[Soğuma Kontrolü]%s kontrol hatası: %s", label, exc)
 
                 needs_run = (
                     force

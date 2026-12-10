@@ -8,7 +8,7 @@ function applyLocalToolsVisibility(lt){
   const hb = $('harvestBar');
   if (hb) hb.style.display = nextH ? '' : 'none';
   if (!nextH && $('harvestProgress')) $('harvestProgress').style.display = 'none';
-  if (changed && typeof renderPool === 'function') renderPool();
+  if (changed && typeof renderPoolTable === 'function') renderPoolTable();
 }
 
 /* ================= Quota Display ================= */
@@ -410,7 +410,7 @@ function renderAccDetailRow(a){
     </div>
     <div class="acc-detail-actions">
       <div class="acc-detail-actions-left">
-        <button type="button" class="secondary mini" onclick="harvestSingle('${a.id}', event)">🍪 Auto-Harvest Cookies</button>
+        ${window.LOCAL_TOOLS?.harvester ? `<button type="button" class="secondary mini" onclick="harvestSingle('${a.id}', event)">Auto-Harvest Cookies</button>` : ''}
         <button type="button" class="ghost mini" onclick="updateCookies('${a.id}')">Paste Cookies</button>
         <button type="button" class="ghost mini" onclick="openProxy('${a.id}')">Proxy</button>
         <button type="button" class="ghost mini" onclick="renameAcc('${a.id}','${esc(a.label)}')">Rename</button>
@@ -582,7 +582,7 @@ async function loadPool(){
     }
 
     renderPoolTable();
-    if (!harvestPollTimer) pollHarvestStatus();
+    if (window.LOCAL_TOOLS?.harvester && !harvestPollTimer) pollHarvestStatus();
   }catch(e){
     $('poolBody').innerHTML = authOK === false
       ? '<tr><td colspan="6" class="empty">🔑 Enter your API Key at the top right and click Save</td></tr>'
@@ -695,7 +695,7 @@ function _startManualPoll(){
         _manualPollTimer = null;
         if (wasActive) {
           addLiveLog('Manuel Outlook tarayıcısı kapandı.', 'srv');
-          renderPool();
+          renderPoolTable();
         }
       }
     } catch(_) {}
@@ -713,7 +713,7 @@ async function openManualOutlook(id, btn){
     const st = await api(`/admin/accounts/${id}/manual/open`, { method: 'POST' });
     _manualState = st;
     _renderManualBar();
-    renderPool();
+    renderPoolTable();
     _startManualPoll();
     addLiveLog(`✓ Tarayıcı açıldı (${label}). ${st.message || ''}`, 'ok');
     toast(`Manuel tarayıcı açıldı: ${label}`, 'ok');
@@ -758,7 +758,7 @@ async function closeManualSession(){
     _manualState = { active: false, account_id: null };
     if (_manualPollTimer) { clearInterval(_manualPollTimer); _manualPollTimer = null; }
     _renderManualBar();
-    renderPool();
+    renderPoolTable();
     addLiveLog('Manuel Outlook tarayıcısı kapatıldı.', 'srv');
   } catch (e) {
     toast('Kapatma hatası: ' + e.message, 'bad');
@@ -1019,7 +1019,7 @@ async function keepaliveOne(id){
     const r = await api(`/admin/accounts/${id}/keepalive`, {method:'POST'});
     toast(r.ok ? `✓ Keep-alive succeeded; new expiry updated` : `✗ Keep aliveFailed: ${r.error||'unknown error'}`, r.ok ? 'ok' : 'bad');
     loadPool();
-  }catch(e){ toast('Keep aliveFailed：' + e.message, 'bad'); }
+  }catch(e){ toast('Keep-alive failed: ' + e.message, 'bad'); }
 }
 
 async function keepaliveAll(){
@@ -1044,7 +1044,7 @@ async function toggleAcc(id, enabled){
   try{
     await api(`/admin/accounts/${id}`, {method:'PATCH', body: JSON.stringify({enabled})});
     toast(enabled ? 'Enabled' : 'Disabled', 'ok'); loadPool();
-  }catch(e){ toast('ActionsFailed：' + e.message, 'bad'); }
+  }catch(e){ toast('Action failed: ' + e.message, 'bad'); }
 }
 
 async function renameAcc(id, old){
@@ -1053,7 +1053,7 @@ async function renameAcc(id, old){
   try{
     await api(`/admin/accounts/${id}`, {method:'PATCH', body: JSON.stringify({label: label.trim()})});
     toast('Label updated', 'ok'); loadPool();
-  }catch(e){ toast('RenameFailed：' + e.message, 'bad'); }
+  }catch(e){ toast('Rename failed: ' + e.message, 'bad'); }
 }
 
 async function updateCookies(id){
@@ -1070,6 +1070,6 @@ async function delAcc(id, label){
   try{
     await api(`/admin/accounts/${id}`, {method:'DELETE'});
     toast('Deleted', 'ok'); loadPool();
-  }catch(e){ toast('DeleteFailed：' + e.message, 'bad'); }
+  }catch(e){ toast('Delete failed: ' + e.message, 'bad'); }
 }
 

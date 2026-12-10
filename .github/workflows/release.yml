@@ -21,7 +21,7 @@ jobs:
 
       - name: Build muse2grid_tray.exe
         working-directory: tray_rs
-        run: cargo build --release
+        run: cargo build --release --locked
 
       - name: Upload tray binary artifact
         uses: actions/upload-artifact@v4

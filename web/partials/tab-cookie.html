@@ -12,7 +12,7 @@
 
  <div class="card cookie-shell">
  <div class="subtabs-bar">
- <div class="subtabs" role="tablist" aria-label=" ">
+ <div class="subtabs" role="tablist" aria-label="Import methods">
  <button type="button" class="subtab active" role="tab" aria-selected="true" data-copt="ext" onclick="setCookieOpt('ext')">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/></svg>
  <span>Option 1: Browser extension</span>
@@ -36,11 +36,8 @@
  
  <div class="copt-panel active" data-copt-panel="ext" role="tabpanel">
  <div class="hint" data-i18n="ext-why-hint">
- Browser <b> muse.ai </b> 
- Python On <br>
- <b> </b> muse.ai cookie 
- <code>httpOnly</code> F12 <code>document.cookie</code> 
- Browser <code>cookies</code> Endpoint 
+ A lightweight browser extension imports your signed-in <b>muse.ai</b> session into Muse2Grid in one click — no Python CLI required.<br>
+ <b>Why an extension?</b> Muse's session cookie (<code>hatch_sess</code>) is <code>httpOnly</code>, so normal F12 Console (<code>document.cookie</code>) cannot read it; only a browser extension's <code>cookies</code> API can.
  </div>
 
  <div class="stepbox step-split">
@@ -48,10 +45,10 @@
  <div class="step-main">
  <b>Download and unzip the extension</b>
  <div class="hint" style="margin:4px 0 10px" data-i18n="ext-unzip-hint">
- Del <code>D:\muse2api-extension</code> 
+ Extract to a permanent folder (for example <code>muse2grid-extension</code> or use the bundled <code>extension/</code> folder).
  </div>
  <div class="step-btns">
- <a class="btnlike" href="/admin/extension" download>⬇ Download muse2api-extension.zip</a>
+ <a class="btnlike" href="/admin/extension" download>Download muse2grid-extension.zip</a>
  <button class="ghost" onclick="loadExtFiles()">Show included files</button>
  </div>
  <div class="hint" id="extFiles" style="margin:8px 0 0"></div>
@@ -63,14 +60,14 @@
  <path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z" fill="currentColor"/>
  <path d="M11 7h1.4v1.5H11zm1.4 1.5h1.4V10h-1.4zM11 10h1.4v1.5H11zm1.4 1.5h1.4V13h-1.4zM11 13h1.4v1.5H11z" fill="#080c15" opacity=".72"/>
  <rect x="10.7" y="14.7" width="3.2" height="3.6" rx="1" fill="#e2e8f0"/>
- <rect x="11.6" y="15.8" width="1.4" height="1.4" rx=".4" fill="#1d4ed8"/>
+ <rect x="11.6" y="15.8" width="1.4" height="1.4" rx=".4" fill="#10b981"/>
  </svg>
- <span>muse2api-extension.zip</span>
+ <span>muse2grid-extension.zip</span>
  </div>
  <span class="viz-arrow">→</span>
  <div class="viz-folder">
  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>
- <span>muse2api-extension</span>
+ <span>muse2grid-extension</span>
  </div>
  </div>
  </div>
@@ -81,13 +78,13 @@
  <div class="step-main">
  <b>Load the extension in your browser</b>
  <div class="hint" style="margin:4px 0 9px">
- Using Chrome as an example (Edge / Brave / 360 and other Chromium-based browsers are similar):
+ Using Chrome as an example (Edge, Brave, and other Chromium browsers work the same way):
  </div>
  <ol class="olsteps" data-i18n="ext-load-steps">
- <li> <code>chrome://extensions</code> </li>
- <li>Open <b>On </b> OnOff</li>
- <li> <b> </b></li>
- <li> 1 <b> </b> Yes </li>
+ <li>Open <code>chrome://extensions</code> in the address bar</li>
+ <li>Enable <b>Developer mode</b> in the top-right corner</li>
+ <li>Click <b>Load unpacked</b> in the top-left corner</li>
+ <li>Select the extracted extension folder from Step 1</li>
  </ol>
  </div>
  <div class="step-visual" aria-hidden="true">
@@ -114,9 +111,7 @@
  <div class="step-main">
  <b>Log in to muse.ai, then click the extension icon to import</b>
  <div class="hint" style="margin:4px 0 10px" data-i18n="ext-login-hint">
- Browser Open <code>https://muse.ai/</code> 
- Browser 
- 
+ Sign in to <code>https://muse.ai/</code> in your browser first, then click the extension icon in the toolbar, enter the two values below, and click <b>Read and import</b>.
  </div>
  <div class="row">
  <div style="flex:3">
@@ -142,7 +137,7 @@
  <span class="viz-ext-ic">🧩</span>
  </div>
  <div class="viz-popup">
- <div class="viz-popup-hd"><span class="viz-ok-dot"></span>muse2api</div>
+ <div class="viz-popup-hd"><span class="viz-ok-dot"></span>Muse2Grid</div>
  <div class="viz-popup-btn">Read &amp; Import</div>
  </div>
  </div>
@@ -153,19 +148,16 @@
  
  <div class="copt-panel" data-copt-panel="manual" role="tabpanel">
  <div class="hint" data-i18n="manual-copy-hint">
- cookie Off Yes 
- <b> </b> Yes Console —— 
- <code>cookie:</code> <b> httpOnly </b> Console 
+ Prefer not to install an extension? You can copy the cookie string manually from the <b>Network</b> tab's <b>Request Headers</b> (<code>cookie:</code> includes <code>httpOnly</code> cookies that Console hides).
  </div>
  <ol class="olsteps" style="margin-top:10px" data-i18n="manual-copy-steps">
- <li> Browser Open <code>https://muse.ai/</code> </li>
- <li> <kbd>F12</kbd> OpenOn <b> / Network</b> </li>
- <li> <kbd>F5</kbd> Refresh </li>
- <li> <b> muse.ai </b> </li>
- <li> <b> / Headers</b> → <b> / Request Headers</b></li>
- <li> <code>cookie:</code> On <b> Copy</b>
- <code>hatch_sess=</code> On </li>
- <li> ' input box and click Import</li>
+ <li>Open <code>https://muse.ai/</code> in your browser and stay on the chat page</li>
+ <li>Press <kbd>F12</kbd> to open DevTools and switch to the <b>Network</b> tab</li>
+ <li>Press <kbd>F5</kbd> to refresh so requests appear</li>
+ <li>Click any <b>muse.ai</b> request in the list</li>
+ <li>Open <b>Headers → Request Headers</b> on the right</li>
+ <li>Copy the entire <code>cookie:</code> header value (must contain <code>hatch_sess=</code>)</li>
+ <li>Paste it into Option 3 below and click <b>Import accounts</b></li>
  </ol>
  <div class="callout-warn" style="margin-top:14px" data-i18n="manual-copy-warn">
  Note: copy <code>cookie:</code> from <b>Request Headers</b>, not Response Headers.
@@ -231,10 +223,10 @@
  <tbody>
  <tr><td class="mono">hatch_sess</td><td>Yes</td><td><b style="color:var(--ok)">~30 days</b></td><td>Main session; decides whether you are logged in</td></tr>
  <tr><td class="mono">hatch_gw</td><td>Yes</td><td><b style="color:var(--ok)">~1 year</b></td><td>Optional gateway routing cache (not required for login)</td></tr>
- <tr><td class="mono">hatch_vml</td><td>Yes</td><td><b style="color:var(--bad)">~2 days</b></td><td data-i18n="vml-role"> <b> Yes </b></td></tr>
- <tr><td class="mono">hatch_native_auth_device</td><td>Yes</td><td><b style="color:var(--ok)">~30 days</b></td><td> Device ID (anonymous visitors have it too; not a login credential)</td></tr>
+ <tr><td class="mono">hatch_vml</td><td>Yes</td><td><b style="color:var(--bad)">~2 days</b></td><td data-i18n="vml-role">Optional workspace token (refreshed automatically)</td></tr>
+ <tr><td class="mono">hatch_native_auth_device</td><td>Yes</td><td><b style="color:var(--ok)">~30 days</b></td><td>Device ID (anonymous visitors have it too; not a login credential)</td></tr>
  </tbody>
  </table></div>
- <div class="hint" style="margin:12px 0 0;line-height:1.85" data-i18n="lifetime-hint">Session validity is determined by upstream authentication.hatch_vml Yes Accounts “Test” HTTP 401 </div>
+ <div class="hint" style="margin:12px 0 0;line-height:1.85" data-i18n="lifetime-hint">Required cookies: <code>hatch_sess</code> (optional <code>hatch_vml</code> does not block import). Session validity is determined by upstream authentication; use <b>Test</b> on any account in Account Pool to verify live access.</div>
  </div>
  </section>

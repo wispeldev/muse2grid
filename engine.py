@@ -82,7 +82,7 @@ _GENERIC_MIMES = {"", "application/octet-stream", "binary/octet-stream",
 
 
 def reference_kind(mime: str) -> str:
-    """image / video / audio / document。"""
+    """image / video / audio / document."""
     head = (mime or "").split("/", 1)[0]
     return head if head in ("image", "video", "audio") else "document"
 
@@ -382,7 +382,9 @@ class MuseEngine:
             env = dict(os.environ)
             env.setdefault("HOME", self.cfg.home_dir)
             env["PATH"] = (self.cfg.extra_path + os.pathsep + env.get("PATH", "")) if self.cfg.extra_path else env.get("PATH", "")
-            visible_browser = os.environ.get("MUSE_VISIBLE_BROWSER", "").strip().lower() in ("1", "true", "yes", "on")
+            headless_env = os.environ.get("MUSE2API_HEADLESS", "").strip().lower()
+            visible_env = os.environ.get("MUSE_VISIBLE_BROWSER", "").strip().lower()
+            visible_browser = (visible_env in ("1", "true", "yes", "on")) or (headless_env in ("0", "false", "no", "off"))
             global_proxy = os.environ.get("MUSE_GLOBAL_PROXY", "").strip()
             args = [
                 self.cfg.chromium,
@@ -634,7 +636,7 @@ class MuseEngine:
             if r.status_code != 200:
                 hint = ("Access denied; check egress IP/region restrictions (cookies may still be valid)"
                         if r.status_code == 403 else "Upstream request failed; retry later and check network")
-                raise MuseGenerationError(f"/api/session HTTP {r.status_code}：{hint}")
+                raise MuseGenerationError(f"/api/session HTTP {r.status_code}: {hint}")
             try:
                 sj = r.json()
             except ValueError:
@@ -1364,7 +1366,7 @@ class MuseEngine:
             parts.append("%d attachment(s)" % n)
         if t:
             parts.append("%d-char prompt" % t)
-        return "、".join(parts)
+        return ", ".join(parts)
 
     def _click_send(self) -> str:
         """Internal helper."""
@@ -1966,7 +1968,7 @@ class MuseEngine:
                     st = self.page.js(click_modal_dl_js)
             except Exception as exc:
                 st = f"err:{exc}"
-            log.info("【Download Card】card_count=%d idx=%d st=%s dl_dir=%s", card_count, idx, st, dl_dir)
+            log.info("[Download Card]card_count=%d idx=%d st=%s dl_dir=%s", card_count, idx, st, dl_dir)
             if isinstance(st, str) and st.startswith("clicked:"):
                 _collect_new(step_before, min(timeout, 25.0))
             elif st == "no-dl-btn":
@@ -1976,7 +1978,7 @@ class MuseEngine:
                             return {tag:b.tagName, tid:b.getAttribute('data-testid')||'', aria:b.getAttribute('aria-label')||'', txt:(b.innerText||'').trim().slice(0,50)};
                         }));
                     })()""")
-                    log.info("【Download Card Modal Btns】%s", str(mbtns)[:1200])
+                    log.info("[Download Card Modal Btns]%s", str(mbtns)[:1200])
                 except Exception:
                     pass
             try:

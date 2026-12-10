@@ -119,24 +119,29 @@ async function runVideo(){
       prompt, duration: parseInt($('vidDur').value) || 5, size: $('vidSize').value})});
     loadTasks();
     const tick = async () => {
-      const s = await api('/v1/videos/' + task.id);
-      const el = ((Date.now()-t0)/1000).toFixed(0);
-      if (s.status === 'succeeded' || s.status === 'completed'){
-        const vurl = (s.result && s.result.url) || s.url || '';
-        const vbytes = (s.result && s.result.bytes) || 0;
-        box.innerHTML = `<b style="color:var(--ok)">✓ ${esc(t('Generated successfully'))}</b>
-          <span class="mono" style="color:var(--muted);margin-left:10px">${el}s · ${fmtBytes(vbytes)}</span>
-          <video src="${esc(vurl)}" controls playsinline></video>
-          <pre class="out">${esc(JSON.stringify(s, null, 2))}</pre>`;
+      try {
+        const s = await api('/v1/videos/' + task.id);
+        const el = ((Date.now()-t0)/1000).toFixed(0);
+        if (s.status === 'succeeded' || s.status === 'completed'){
+          const vurl = (s.result && s.result.url) || s.url || '';
+          const vbytes = (s.result && s.result.bytes) || 0;
+          box.innerHTML = `<b style="color:var(--ok)">✓ ${esc(t('Generated successfully'))}</b>
+            <span class="mono" style="color:var(--muted);margin-left:10px">${el}s · ${fmtBytes(vbytes)}</span>
+            <video src="${esc(vurl)}" controls playsinline></video>
+            <pre class="out">${esc(JSON.stringify(s, null, 2))}</pre>`;
+          btn.disabled = false; btn.textContent = t('Generate video');
+          loadMedia(); loadTasks();
+        }else if (s.status === 'failed'){
+          box.innerHTML = `<b style="color:var(--bad)">✗ ${esc(t('Generation failed'))}</b><pre class="out">${esc(s.error||'')}</pre>`;
+          btn.disabled = false; btn.textContent = t('Generate video');
+          loadTasks();
+        }else{
+          box.innerHTML = `<span class="spin"></span>Task ${esc(s.status)} · waited ${el}s (video usually takes 60-120s)...`;
+          setTimeout(tick, 4000);
+        }
+      } catch (pollErr) {
+        box.innerHTML = `<b style="color:var(--bad)">✗ ${esc(t('Generation failed'))}</b><pre class="out">${esc(pollErr.message || String(pollErr))}</pre>`;
         btn.disabled = false; btn.textContent = t('Generate video');
-        loadMedia(); loadTasks();
-      }else if (s.status === 'failed'){
-        box.innerHTML = `<b style="color:var(--bad)">✗ ${esc(t('Generation failed'))}</b><pre class="out">${esc(s.error||'')}</pre>`;
-        btn.disabled = false; btn.textContent = t('Generate video');
-        loadTasks();
-      }else{
-        box.innerHTML = `<span class="spin"></span>Task ${esc(s.status)} · waited ${el}s (video usually takes 60-120s)...`;
-        setTimeout(tick, 4000);
       }
     };
     tick();

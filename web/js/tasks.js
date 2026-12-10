@@ -188,12 +188,12 @@ async function loadTasks(){
 }
 async function delTask(id){
   try{ await api('/admin/tasks/' + id, {method:'DELETE'}); loadTasks(); }
-  catch(e){ toast('DeleteFailed：' + e.message, 'bad'); }
+  catch(e){ toast('Delete failed: ' + e.message, 'bad'); }
 }
 async function clearTasks(){
   if (!confirm('Clear all task records? (Generated media files will not be deleted)')) return;
   try{
     const r = await api('/admin/tasks/clear', {method:'POST', body: JSON.stringify({keep: 0})});
     toast(`Cleared ${r.removed} record(s)`, 'ok'); loadTasks();
-  }catch(e){ toast('ClearFailed：' + e.message, 'bad'); }
+  }catch(e){ toast('Clear failed: ' + e.message, 'bad'); }
 }

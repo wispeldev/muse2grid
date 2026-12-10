@@ -49,9 +49,9 @@ async function loadRepoStatus(force){
       ? (LANG === 'en' ? 'Rebuild and switch the configured image to update.' : 'Rebuild and switch the configured image to update.')
       : ((bannerHighlights || [])[0] || s.remote_msg || state);
     banner.classList.toggle('show', !!s.has_update && !!s.remote_sha && s.remote_sha !== _dismissedSha);
-    desc.innerHTML = `${LANG === 'en' ? 'Installed version: ' : 'Installed version: '}<code>${esc(lVer)}</code>（Commit: <code>${esc(s.local_sha || '—')}</code>） · ` +
+    desc.innerHTML = `${LANG === 'en' ? 'Installed version: ' : 'Installed version: '}<code>${esc(lVer)}</code>(Commit: <code>${esc(s.local_sha || '—')}</code>) · ` +
       `${'Update source: '}<a href="${esc(s.repo_url)}" target="_blank">${esc(s.repo_url)}</a> / <code>${esc(s.repo_ref || 'main')}</code><br>` +
-      `${'Remote version: '}<code>${esc(s.remote_version || 'Unknown')}</code>（Commit: <code>${esc(s.remote_sha || '—')}</code>）` +
+      `${'Remote version: '}<code>${esc(s.remote_version || 'Unknown')}</code>(Commit: <code>${esc(s.remote_sha || '—')}</code>)` +
       (s.check_error ? `<br>${esc(s.check_error)}` : '') +
       (s.managed_deployment ? '<br>Container deployment: rebuild from the configured branch to update.' : '');
     for (const id of ['btnRepoPull', 'btnBannerUpgrade']) {
@@ -61,7 +61,7 @@ async function loadRepoStatus(force){
     let html = '';
     const highlights = (LANG === 'en' && Array.isArray(s.highlights_en) && s.highlights_en.length) ? s.highlights_en : s.highlights;
     if (Array.isArray(highlights) && highlights.length){
-      html += `<div style="margin-bottom:8px"><b style="color:var(--text)">✨ Release highlights (${esc(rVer)})：</b><ul style="margin:4px 0 0 18px;padding:0;color:var(--muted)">` +
+      html += `<div style="margin-bottom:8px"><b style="color:var(--text)">✨ Release highlights (${esc(rVer)}): </b><ul style="margin:4px 0 0 18px;padding:0;color:var(--muted)">` +
         highlights.map(h => `<li>${esc(h)}</li>`).join('') + `</ul></div>`;
     }
     if (Array.isArray(s.recent_commits) && s.recent_commits.length){
