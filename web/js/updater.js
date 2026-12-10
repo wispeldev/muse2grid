@@ -57,6 +57,10 @@ async function loadRepoStatus(force){
     if ($('btnSetUpgrade')) {
       $('btnSetUpgrade').disabled = !!s.managed_deployment;
     }
+    if ($('sideAppVer')) $('sideAppVer').textContent = lVer;
+    if ($('sideUpdStatus')) $('sideUpdStatus').textContent = state;
+    if ($('sideAppUpd')) $('sideAppUpd').classList.toggle('has-update', !!s.has_update);
+    if ($('btnSideUpgrade')) $('btnSideUpgrade').disabled = !!s.managed_deployment;
     const bannerHighlights = LANG === 'en' ? (s.highlights_en || s.highlights) : s.highlights;
     $('updBannerVer').textContent = rVer + ' (' + (s.remote_sha || 'unknown') + ')';
     $('updBannerMsg').textContent = s.managed_deployment
@@ -131,6 +135,10 @@ function downloadExtensionAndGuide(){
   document.body.appendChild(a);
   a.click();
   a.remove();
+  const dlg = $('extReloadDialog');
+  if (dlg && typeof dlg.showModal === 'function') {
+    dlg.showModal();
+  }
   const box = $('extReloadSteps');
   if (box) {
     box.classList.add('is-highlighted');

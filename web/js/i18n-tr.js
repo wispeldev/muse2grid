@@ -813,3 +813,13 @@ Object.assign(I18N_TR, {
   "Load unpacked": "Paketlenmemiş öğe yükle",
   "to add it fresh.": "ile klasörü seçin."
 });
+
+Object.assign(I18N_TR, {
+  "App Update": "Uygulama Güncelle",
+  "Checking GitHub…": "GitHub kontrol ediliyor…",
+  "Update": "Güncelle",
+  "Extension": "Eklenti",
+  "Update Extension": "Eklentiyi Güncelle",
+  "Extension Downloaded": "Eklenti İndirildi",
+  "Browsers cannot auto-reload unpacked extensions. Follow these 3 quick steps to apply the update:": "Tarayıcılar paketlenmemiş eklentileri otomatik yenileyemez. Güncellemeyi uygulamak için şu 3 adımı izleyin:"
+});

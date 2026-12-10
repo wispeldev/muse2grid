@@ -91,6 +91,33 @@
         <span>Settings</span>
       </button>
     </nav>
+
+    <div class="sidebar-footer">
+      <div class="side-card" id="sideAppUpd">
+        <div class="side-card-head">
+          <span class="side-card-title">App Update</span>
+          <span class="side-ver" id="sideAppVer">v2.0.0</span>
+        </div>
+        <div class="side-card-sub" id="sideUpdStatus">Checking GitHub…</div>
+        <div class="side-card-btns">
+          <button type="button" class="mini side-btn-main" id="btnSideUpgrade" onclick="upgradeNow()">Update</button>
+          <button type="button" class="ghost mini side-btn-ic" onclick="loadRepoStatus(true)" title="Check now" aria-label="Check now">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="side-card" id="sideExtUpd">
+        <div class="side-card-head">
+          <span class="side-card-title">Extension</span>
+          <span class="side-ver">v2.0.0</span>
+        </div>
+        <div class="side-card-sub">Cookie Importer</div>
+        <div class="side-card-btns">
+          <button type="button" class="ghost mini side-btn-main" onclick="downloadExtensionAndGuide()">Update Extension</button>
+        </div>
+      </div>
+    </div>
   </aside>
 
   <div class="app-content">
@@ -164,6 +191,19 @@
 </div>
 
 <div id="toasts"></div>
+
+<dialog id="extReloadDialog" class="proxy-dialog" aria-labelledby="extReloadTitle">
+  <h2 id="extReloadTitle" style="margin:0 0 8px;font-size:16px">Extension Downloaded</h2>
+  <p class="hint" style="margin:0 0 12px">Browsers cannot auto-reload unpacked extensions. Follow these 3 quick steps to apply the update:</p>
+  <ol class="ext-reload-steps" style="margin-bottom:16px">
+    <li>Extract the downloaded <code>muse2grid-extension.zip</code> into your <code>extension/</code> folder.</li>
+    <li>Open <code>chrome://extensions</code> (or <code>edge://extensions</code>) and enable <b>Developer mode</b>.</li>
+    <li>Click <b>Reload (↻)</b> on <b>Muse2Grid Cookie Importer</b> — or click <b>Load unpacked</b> if installing fresh.</li>
+  </ol>
+  <div style="display:flex;justify-content:flex-end;gap:8px">
+    <button type="button" class="ghost mini" onclick="$('extReloadDialog').close()">Close</button>
+  </div>
+</dialog>
 
 <dialog id="mediaDialog" class="media-dialog" aria-labelledby="mediaPreviewTitle">
   <header><h2 id="mediaPreviewTitle" data-no-i18n></h2><button class="btn" type="button" onclick="closeMediaPreview()">Close preview</button></header>

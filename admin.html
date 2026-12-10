@@ -180,6 +180,29 @@
   .settings-grid .card{margin-bottom:0;height:100%}
   .field-stack{display:flex;flex-direction:column;gap:14px}
 
+  .sidebar-footer{
+    margin-top:auto;padding-top:14px;
+    border-top:1px solid var(--line);
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .side-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:9px;
+    padding:10px;display:flex;flex-direction:column;gap:6px;
+  }
+  .side-card.has-update{border-color:rgba(245,158,11,.55)}
+  .side-card-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .side-card-title{font-size:12.5px;font-weight:600;color:var(--text)}
+  .side-ver{
+    font-size:11px;font-family:ui-monospace,monospace;color:var(--muted);
+    background:var(--bg2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+  }
+  .side-card-sub{font-size:11.5px;color:var(--muted);line-height:1.35}
+  .side-card.has-update .side-card-sub{color:var(--warn);font-weight:500}
+  .side-card-btns{display:flex;align-items:center;gap:6px;margin-top:2px}
+  .side-btn-main{flex:1;height:27px!important;font-size:12px!important;padding:0 8px!important}
+  .side-btn-ic{width:27px;height:27px!important;padding:0!important;flex:0 0 27px}
+  @media (max-width:960px){.sidebar-footer{display:none}}
+
   
   .card{
     background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%);
@@ -1228,6 +1251,33 @@ button.mini,.btnlike.mini{height:28px;padding:0 10px;font-size:12.5px}
         <span>Settings</span>
       </button>
     </nav>
+
+    <div class="sidebar-footer">
+      <div class="side-card" id="sideAppUpd">
+        <div class="side-card-head">
+          <span class="side-card-title">App Update</span>
+          <span class="side-ver" id="sideAppVer">v2.0.0</span>
+        </div>
+        <div class="side-card-sub" id="sideUpdStatus">Checking GitHub…</div>
+        <div class="side-card-btns">
+          <button type="button" class="mini side-btn-main" id="btnSideUpgrade" onclick="upgradeNow()">Update</button>
+          <button type="button" class="ghost mini side-btn-ic" onclick="loadRepoStatus(true)" title="Check now" aria-label="Check now">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="side-card" id="sideExtUpd">
+        <div class="side-card-head">
+          <span class="side-card-title">Extension</span>
+          <span class="side-ver">v2.0.0</span>
+        </div>
+        <div class="side-card-sub">Cookie Importer</div>
+        <div class="side-card-btns">
+          <button type="button" class="ghost mini side-btn-main" onclick="downloadExtensionAndGuide()">Update Extension</button>
+        </div>
+      </div>
+    </div>
   </aside>
 
   <div class="app-content">
@@ -2484,6 +2534,19 @@ t = requests.post(<span class="s">"BASE/v1/videos"</span>, json={<span class="s"
 
 <div id="toasts"></div>
 
+<dialog id="extReloadDialog" class="proxy-dialog" aria-labelledby="extReloadTitle">
+  <h2 id="extReloadTitle" style="margin:0 0 8px;font-size:16px">Extension Downloaded</h2>
+  <p class="hint" style="margin:0 0 12px">Browsers cannot auto-reload unpacked extensions. Follow these 3 quick steps to apply the update:</p>
+  <ol class="ext-reload-steps" style="margin-bottom:16px">
+    <li>Extract the downloaded <code>muse2grid-extension.zip</code> into your <code>extension/</code> folder.</li>
+    <li>Open <code>chrome://extensions</code> (or <code>edge://extensions</code>) and enable <b>Developer mode</b>.</li>
+    <li>Click <b>Reload (↻)</b> on <b>Muse2Grid Cookie Importer</b> — or click <b>Load unpacked</b> if installing fresh.</li>
+  </ol>
+  <div style="display:flex;justify-content:flex-end;gap:8px">
+    <button type="button" class="ghost mini" onclick="$('extReloadDialog').close()">Close</button>
+  </div>
+</dialog>
+
 <dialog id="mediaDialog" class="media-dialog" aria-labelledby="mediaPreviewTitle">
   <header><h2 id="mediaPreviewTitle" data-no-i18n></h2><button class="btn" type="button" onclick="closeMediaPreview()">Close preview</button></header>
   <div id="mediaPlayer"></div>
@@ -3337,6 +3400,16 @@ Object.assign(I18N_TR, {
   "button on": "butonuna tıklayın — ilk kurulumsa",
   "Load unpacked": "Paketlenmemiş öğe yükle",
   "to add it fresh.": "ile klasörü seçin."
+});
+
+Object.assign(I18N_TR, {
+  "App Update": "Uygulama Güncelle",
+  "Checking GitHub…": "GitHub kontrol ediliyor…",
+  "Update": "Güncelle",
+  "Extension": "Eklenti",
+  "Update Extension": "Eklentiyi Güncelle",
+  "Extension Downloaded": "Eklenti İndirildi",
+  "Browsers cannot auto-reload unpacked extensions. Follow these 3 quick steps to apply the update:": "Tarayıcılar paketlenmemiş eklentileri otomatik yenileyemez. Güncellemeyi uygulamak için şu 3 adımı izleyin:"
 });
 
 /* ================= UI Language (EN / TR) ================= */
@@ -5489,6 +5562,10 @@ async function loadRepoStatus(force){
     if ($('btnSetUpgrade')) {
       $('btnSetUpgrade').disabled = !!s.managed_deployment;
     }
+    if ($('sideAppVer')) $('sideAppVer').textContent = lVer;
+    if ($('sideUpdStatus')) $('sideUpdStatus').textContent = state;
+    if ($('sideAppUpd')) $('sideAppUpd').classList.toggle('has-update', !!s.has_update);
+    if ($('btnSideUpgrade')) $('btnSideUpgrade').disabled = !!s.managed_deployment;
     const bannerHighlights = LANG === 'en' ? (s.highlights_en || s.highlights) : s.highlights;
     $('updBannerVer').textContent = rVer + ' (' + (s.remote_sha || 'unknown') + ')';
     $('updBannerMsg').textContent = s.managed_deployment
@@ -5563,6 +5640,10 @@ function downloadExtensionAndGuide(){
   document.body.appendChild(a);
   a.click();
   a.remove();
+  const dlg = $('extReloadDialog');
+  if (dlg && typeof dlg.showModal === 'function') {
+    dlg.showModal();
+  }
   const box = $('extReloadSteps');
   if (box) {
     box.classList.add('is-highlighted');
