@@ -560,6 +560,7 @@ def _verify_saved_file(path: Path) -> dict[str, Any]:
             meta["lines"] = len(src.splitlines())
             try:
                 tree = ast.parse(src)
+                compile(tree, str(path), "exec")
                 meta["syntax_ok"] = True
                 defs = [
                     n.name for n in tree.body
