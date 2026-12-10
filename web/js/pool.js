@@ -546,6 +546,16 @@ function renderPoolTable(){
   }).join('');
 }
 
+function openAddAccDrawer(){
+  const d = $('addAccDrawer');
+  if (d) {
+    d.open = true;
+    d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  const ta = $('newCookie');
+  if (ta) setTimeout(() => ta.focus(), 120);
+}
+
 async function loadPool(){
   try{
     const d = await api('/admin/accounts');
@@ -555,15 +565,22 @@ async function loadPool(){
     if ($('poolWeeklyLimit')) $('poolWeeklyLimit').value = poolPolicy.weekly_limit_pct ?? 80;
     if ($('settingsWeeklyLimit')) $('settingsWeeklyLimit').value = poolPolicy.weekly_limit_pct ?? 80;
 
+    const vipCnt = st.vip30 ?? 0;
     $('sTotal').textContent = st.active_pool ?? 0;
     $('sOk').textContent    = st.healthy ?? 0;
     if ($('sCooldown')) $('sCooldown').textContent = st.cooldown ?? 0;
-    if ($('sVip')) $('sVip').textContent = st.vip30 ?? 0;
+    if ($('sVip')) $('sVip').textContent = vipCnt;
+    if ($('kpiVipCell')) $('kpiVipCell').style.display = vipCnt > 0 ? '' : 'none';
+    if ($('subtabVip')) $('subtabVip').style.display = vipCnt > 0 ? '' : 'none';
     $('sBad').textContent   = (st.error ?? 0) + (st.disabled ?? 0);
     if ($('sDis')) $('sDis').textContent = st.disabled ?? 0;
     $('poolCount').textContent = accounts.length;
     $('pAcc').className = 'pill ' + (accounts.length ? 'on' : 'off');
     $('pAcc').innerHTML = `<span class="led"></span>Accounts <b>${accounts.length}</b>`;
+
+    const isEmpty = accounts.length === 0;
+    if ($('poolEmptyOnboard')) $('poolEmptyOnboard').style.display = isEmpty ? '' : 'none';
+    if ($('poolMainCard')) $('poolMainCard').style.display = isEmpty ? 'none' : '';
 
     const now = Math.floor(Date.now() / 1000);
     const soon = accounts.filter(a => a.enabled && a.cookie_count > 0 && a.expires_at &&
@@ -800,7 +817,7 @@ function setLiveLogState(text, busy=false){
 
 function clearLiveLog(){
   const body = $('liveLogBody');
-  if (body) body.innerHTML = '<div style="color:#8b949e">Log temizlendi.</div>';
+  if (body) body.innerHTML = `<div style="color:var(--muted)">${esc(t('Log cleared.'))}</div>`;
   _liveLogSeen.clear();
 }
 
@@ -808,9 +825,10 @@ function toggleLiveLog(){
   const body = $('liveLogBody');
   const tb = $('btnToggleLiveLog');
   if (!body) return;
-  _liveLogCollapsed = !_liveLogCollapsed;
-  body.style.display = _liveLogCollapsed ? 'none' : 'block';
-  if (tb) tb.textContent = _liveLogCollapsed ? 'Göster' : 'Gizle';
+  const hidden = body.style.display === 'none';
+  _liveLogCollapsed = !hidden;
+  body.style.display = hidden ? 'block' : 'none';
+  if (tb) tb.textContent = hidden ? t('Hide') : t('Show');
 }
 
 async function refreshServerLogs(onlyNew=false){

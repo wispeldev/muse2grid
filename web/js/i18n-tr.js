@@ -766,3 +766,20 @@ Object.assign(I18N_TR, {
   "Server Logs": "Sunucu Logu",
   "Click Test or Quota on any account to watch live steps here.": "Bir hesaba Test veya Kota bastığınızda canlı adımlar burada akar."
 });
+
+Object.assign(I18N_TR, {
+  "+ Add Account": "+ Hesap Ekle",
+  "Add Account": "Hesap Ekle",
+  "How To Guide": "Nasıl Kullanılır",
+  "How to get cookies →": "Çerez nasıl alınır →",
+  "Paste a muse.ai session cookie (single or batch) or use the browser extension.": "Tekli veya toplu muse.ai oturum çerezi yapıştırın ya da tarayıcı eklentisini kullanın.",
+  "Add your first Muse account to get started": "Başlamak için ilk Muse hesabını ekle",
+  "Use Browser Extension": "Tarayıcı Eklentisini Kullan",
+  "Keep all alive": "Tümünü canlı tut",
+  "Auto keep-alive (30m)": "Otomatik canlı tutma (30 dk)",
+  "Manage your Muse sessions, quotas, and pool health.": "Muse oturumlarını, kotalarını ve havuz durumunu yönetin.",
+  "Account label (optional)": "Hesap etiketi (isteğe bağlı)",
+  "Show": "Göster",
+  "Hide": "Gizle",
+  "Log cleared.": "Log temizlendi."
+});

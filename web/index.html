@@ -18,28 +18,28 @@
   <div class="hwrap">
     <div class="logo">
       <span class="logo-mark" aria-hidden="true">M</span>
-      <span>Muse2Grid</span>
-      <small>Local API &amp; MCP</small>
-      <span class="header-meta">
-        <a href="https://github.com/wispeldev/muse2grid" target="_blank" id="repoHomeLink" class="pill" title="Open GitHub repository (wispeldev/muse2grid)">
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
-          <b>GitHub</b>
-        </a>
-        <button class="ghost mini" onclick="toggleRepoPanel()" id="btnRepoTop" title="Check version and repository updates">
-          <span id="repoTopTxt">Updates</span>
-        </button>
-      </span>
+      <span class="logo-name">Muse2Grid</span>
     </div>
-    <div class="pills">
-      <span class="pill" id="pSvc"><span class="led"></span>Service <b>—</b></span>
-      <span class="pill" id="pAcc"><span class="led"></span>Accounts <b>—</b></span>
-      <span class="pill" id="pBr"><span class="led"></span>Browser <b>—</b></span>
+    <div class="header-center">
+      <div class="status-cluster">
+        <span class="pill" id="pSvc"><span class="led"></span>Service <b>—</b></span>
+        <span class="pill" id="pAcc"><span class="led"></span>Accounts <b>—</b></span>
+        <span class="pill" id="pBr"><span class="led"></span>Browser <b>—</b></span>
+      </div>
       <span class="live" id="live" style="display:none"><span class="led"></span>Auto refresh</span>
+    </div>
+    <div class="header-right">
       <span class="keybox" id="keyBox">
         <span class="lbl" id="keyLbl">API Key</span>
         <input id="key" type="password" placeholder="Paste m2a_ key" autocomplete="off">
         <button class="ghost mini" onclick="saveKey()">Save</button>
       </span>
+      <button class="ghost mini" onclick="toggleRepoPanel()" id="btnRepoTop" style="display:none" title="Check version and repository updates">
+        <span id="repoTopTxt">Updates</span>
+      </button>
+      <a href="https://github.com/wispeldev/muse2grid" target="_blank" id="repoHomeLink" class="icon-link" title="GitHub (wispeldev/muse2grid)" aria-label="GitHub repository">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+      </a>
       <select id="langSel" class="langsel" data-no-i18n onchange="setLang(this.value)" title="Language / Dil" aria-label="Language">
         <option value="en">English</option>
         <option value="tr">Türkçe</option>
