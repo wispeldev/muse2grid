@@ -36,13 +36,27 @@ async function loadRepoStatus(force){
     const lVer = 'v' + (s.local_version || '1.5.0');
     const rVer = 'v' + (s.remote_version || s.local_version || '1.5.0');
 
-    const state = LANG === 'en'
-      ? (s.has_update ? 'Update available' : s.up_to_date === true ? 'Up to date' : 'Version status unconfirmed')
-      : (s.has_update ? 'Update available' : s.up_to_date === true ? 'Up to date' : 'Version status unconfirmed');
+    const state = s.has_update
+      ? t('Update available')
+      : s.up_to_date === true
+        ? t('Up to date')
+        : t('Version status unconfirmed');
     badge.className = 'badge ' + (s.has_update ? 'warn' : s.up_to_date === true ? 'ok' : 'mute');
     badge.textContent = `${state} · ${lVer} (${s.local_sha || 'unknown'})`;
     topBtn.classList.toggle('updpill-alert', !!s.has_update);
-    topBtn.innerHTML = `📦 <span id="repoTopTxt">${esc(lVer)} · ${esc(state)}</span>`;
+    topBtn.innerHTML = `<span id="repoTopTxt">${esc(lVer)} · ${esc(state)}</span>`;
+    if ($('setUpdBadge')) {
+      $('setUpdBadge').className = 'badge ' + (s.has_update ? 'warn' : s.up_to_date === true ? 'ok' : 'mute');
+      $('setUpdBadge').textContent = `${lVer} · ${state}`;
+    }
+    if ($('setUpdMeta')) {
+      const remTxt = s.remote_version ? `v${s.remote_version}` : (s.remote_sha || '—');
+      $('setUpdMeta').innerHTML = `${esc(t('Installed:'))} <code>${esc(lVer)}</code> · ${esc(t('Latest on GitHub:'))} <code>${esc(remTxt)}</code>` +
+        (s.remote_msg ? `<br><span style="color:var(--text)">${esc(s.remote_msg)}</span>` : '');
+    }
+    if ($('btnSetUpgrade')) {
+      $('btnSetUpgrade').disabled = !!s.managed_deployment;
+    }
     const bannerHighlights = LANG === 'en' ? (s.highlights_en || s.highlights) : s.highlights;
     $('updBannerVer').textContent = rVer + ' (' + (s.remote_sha || 'unknown') + ')';
     $('updBannerMsg').textContent = s.managed_deployment
@@ -79,13 +93,14 @@ async function loadRepoStatus(force){
 
 async function upgradeNow(){
   if (_lastRepoStatus?.managed_deployment) return toast('Container deployment: rebuild image from repo branch to update', 'warn');
-  const upgradePrompt = ('Update and restart from ')
-    + (_lastRepoStatus?.repo_url || '') + ' / ' + (_lastRepoStatus?.repo_ref || 'main')
-    + ('?');
+  const upgradePrompt = LANG === 'tr'
+    ? 'Güncelleme indirildikten sonra sunucu ve panel kapatılacaktır.\n\nDevam etmek istiyor musunuz?'
+    : 'After the update is downloaded, the server and dashboard will close.\n\nDo you want to continue?';
   if (!confirm(upgradePrompt)) return;
-  const btn1 = $('btnRepoPull'), btn2 = $('btnBannerUpgrade');
-  if (btn1) { btn1.disabled = true; btn1.innerHTML = '<span class="spin"></span>Updating…'; }
-  if (btn2) { btn2.disabled = true; btn2.innerHTML = '<span class="spin"></span>Updating…'; }
+  const btn1 = $('btnRepoPull'), btn2 = $('btnBannerUpgrade'), btn3 = $('btnSetUpgrade');
+  if (btn1) { btn1.disabled = true; btn1.innerHTML = '<span class="spin"></span>' + esc(t('Updating…')); }
+  if (btn2) { btn2.disabled = true; btn2.innerHTML = '<span class="spin"></span>' + esc(t('Updating…')); }
+  if (btn3) { btn3.disabled = true; btn3.innerHTML = '<span class="spin"></span>' + esc(t('Updating…')); }
   try{
     const r = await api('/admin/update/upgrade', {method: 'POST', body: JSON.stringify({restart: true})});
     toast('✓ ' + (r.message || 'Update complete') + ' — restarting service, page will auto-refresh...', 'ok');
@@ -102,10 +117,26 @@ async function upgradeNow(){
     };
     setTimeout(waitReady, 2500);
   }catch(e){
-    toast('Online update failed: ' + e.message, 'bad');
-    if (btn1) { btn1.disabled = false; btn1.textContent = '⚡ Update from GitHub and restart'; }
-    if (btn2) { btn2.disabled = false; btn2.textContent = '⚡ Upgrade online and restart'; }
+    toast(t('Online update failed: ') + e.message, 'bad');
+    if (btn1) { btn1.disabled = false; btn1.textContent = t('Update from GitHub and restart'); }
+    if (btn2) { btn2.disabled = false; btn2.textContent = t('Upgrade and restart'); }
+    if (btn3) { btn3.disabled = false; btn3.textContent = t('Update Now'); }
   }
+}
+
+function downloadExtensionAndGuide(){
+  const a = document.createElement('a');
+  a.href = '/admin/extension';
+  a.download = 'muse2grid-extension.zip';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  const box = $('extReloadSteps');
+  if (box) {
+    box.classList.add('is-highlighted');
+    setTimeout(() => box.classList.remove('is-highlighted'), 2800);
+  }
+  toast(t('Extension ZIP downloaded — follow the 3 reload steps below'), 'ok');
 }
 
 let generationQueueLoaded = false;

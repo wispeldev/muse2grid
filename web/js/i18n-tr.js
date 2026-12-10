@@ -783,3 +783,33 @@ Object.assign(I18N_TR, {
   "Hide": "Gizle",
   "Log cleared.": "Log temizlendi."
 });
+
+Object.assign(I18N_TR, {
+  "Configure API credentials, default output folder, queue timeouts, quota protection, and updates.": "API bilgilerini, varsayılan çıktı klasörünü, kuyruk sürelerini, kota korumasını ve güncellemeleri yönetin.",
+  "Updates & Browser Extension": "Güncellemeler ve Tarayıcı Eklentisi",
+  "Application Updates": "Uygulama Güncellemeleri",
+  "Checking…": "Kontrol ediliyor…",
+  "Checking GitHub repository (wispeldev/muse2grid) for new releases…": "Yeni sürüm için GitHub deposu (wispeldev/muse2grid) kontrol ediliyor…",
+  "After an update is downloaded, the server and dashboard will close so the new version can start cleanly.": "Güncelleme indirildikten sonra yeni sürümün temiz başlaması için sunucu ve panel kapatılacaktır.",
+  "Update Now": "Şimdi Güncelle",
+  "Check Now": "Şimdi Kontrol Et",
+  "Details": "Detaylar",
+  "Installed:": "Kurulu sürüm:",
+  "Latest on GitHub:": "GitHub son sürüm:",
+  "Updating…": "Güncelleniyor…",
+  "Online update failed: ": "Çevrimiçi güncelleme başarısız: ",
+  "Browser Extension": "Tarayıcı Eklentisi",
+  "Download the latest Muse2Grid Cookie Importer extension. Browsers cannot auto-reload unpacked extensions, so follow the quick steps below after downloading.": "En güncel Muse2Grid Cookie Importer eklentisini indirin. Tarayıcılar paketlenmemiş eklentileri otomatik yenileyemediği için indirme sonrası aşağıdaki 3 adımı izleyin.",
+  "Download Extension (.zip)": "Eklentiyi İndir (.zip)",
+  "Open Import Tab": "İçe Aktar Sekmesi",
+  "Extension ZIP downloaded — follow the 3 reload steps below": "Eklenti ZIP indirildi — yenilemek için aşağıdaki 3 adımı izleyin",
+  "Extract the downloaded ZIP into your": "İndirilen ZIP dosyasını mevcut",
+  "folder.": "klasörünün üzerine açın.",
+  "and enable": "sayfasını açın ve",
+  "Developer mode": "Geliştirici modu",
+  "Click the": "Karttaki",
+  "Reload (↻)": "Yenile (↻)",
+  "button on": "butonuna tıklayın — ilk kurulumsa",
+  "Load unpacked": "Paketlenmemiş öğe yükle",
+  "to add it fresh.": "ile klasörü seçin."
+});

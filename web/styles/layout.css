@@ -35,12 +35,16 @@
     content:"";position:absolute;left:0;top:7px;bottom:7px;width:1px;background:var(--line);
   }
   .header-right{display:flex;align-items:center;justify-content:flex-end;gap:8px}
-  .icon-link{
-    width:32px;height:32px;border-radius:8px;display:grid;place-items:center;
-    background:var(--panel);border:1px solid var(--line);color:var(--muted);
+  .gh-link{
+    height:32px;padding:0 11px;border-radius:8px;
+    display:inline-flex;align-items:center;gap:7px;
+    background:var(--panel);border:1px solid var(--line);
+    color:var(--text);font-size:12.5px;font-weight:600;letter-spacing:-0.01em;
     transition:color .16s var(--ease),border-color .16s var(--ease),background-color .16s var(--ease);
   }
-  .icon-link:hover{color:var(--text);border-color:var(--line2);background:var(--panel2)}
+  .gh-link svg{color:var(--muted);transition:color .16s var(--ease)}
+  .gh-link:hover{color:var(--text);border-color:var(--line2);background:var(--panel2)}
+  .gh-link:hover svg{color:var(--accent)}
   .keybox.ok{display:none}
   @media (max-width:960px){
     .hwrap{height:auto;padding:10px 14px;grid-template-columns:1fr auto;row-gap:8px}

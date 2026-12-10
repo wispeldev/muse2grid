@@ -88,12 +88,16 @@
     content:"";position:absolute;left:0;top:7px;bottom:7px;width:1px;background:var(--line);
   }
   .header-right{display:flex;align-items:center;justify-content:flex-end;gap:8px}
-  .icon-link{
-    width:32px;height:32px;border-radius:8px;display:grid;place-items:center;
-    background:var(--panel);border:1px solid var(--line);color:var(--muted);
+  .gh-link{
+    height:32px;padding:0 11px;border-radius:8px;
+    display:inline-flex;align-items:center;gap:7px;
+    background:var(--panel);border:1px solid var(--line);
+    color:var(--text);font-size:12.5px;font-weight:600;letter-spacing:-0.01em;
     transition:color .16s var(--ease),border-color .16s var(--ease),background-color .16s var(--ease);
   }
-  .icon-link:hover{color:var(--text);border-color:var(--line2);background:var(--panel2)}
+  .gh-link svg{color:var(--muted);transition:color .16s var(--ease)}
+  .gh-link:hover{color:var(--text);border-color:var(--line2);background:var(--panel2)}
+  .gh-link:hover svg{color:var(--accent)}
   .keybox.ok{display:none}
   @media (max-width:960px){
     .hwrap{height:auto;padding:10px 14px;grid-template-columns:1fr auto;row-gap:8px}
@@ -1064,6 +1068,28 @@ button.mini,.btnlike.mini{height:28px;padding:0 10px;font-size:12.5px}
 .card-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .card-bar-left,.card-bar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
+/* Settings Updates & Extension Cards */
+.settings-section-title{
+  font-size:13px;font-weight:600;color:var(--muted);
+  margin:22px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);
+}
+.upd-note{
+  background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);
+  border-radius:8px;padding:9px 12px;margin:0 0 12px;
+  font-size:12.5px;color:#fcd34d;line-height:1.5;
+}
+.upd-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ext-reload-steps{
+  margin:0;padding:10px 12px 10px 28px;
+  background:var(--bg2);border:1px solid var(--line);border-radius:8px;
+  font-size:12.5px;color:var(--muted);line-height:1.65;
+  transition:border-color .2s var(--ease);
+}
+.ext-reload-steps.is-highlighted{border-color:var(--accent)}
+.ext-reload-steps li{margin-bottom:4px}
+.ext-reload-steps li:last-child{margin-bottom:0}
+.ext-reload-steps b{color:var(--text);font-weight:600}
+
   
   @media (max-width:1480px){
     aside.sidebar{flex:0 0 184px;width:184px;padding:14px 10px 20px}
@@ -1148,8 +1174,9 @@ button.mini,.btnlike.mini{height:28px;padding:0 10px;font-size:12.5px}
       <button class="ghost mini" onclick="toggleRepoPanel()" id="btnRepoTop" style="display:none" title="Check version and repository updates">
         <span id="repoTopTxt">Updates</span>
       </button>
-      <a href="https://github.com/wispeldev/muse2grid" target="_blank" id="repoHomeLink" class="icon-link" title="GitHub (wispeldev/muse2grid)" aria-label="GitHub repository">
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+      <a href="https://github.com/wispeldev/muse2grid" target="_blank" id="repoHomeLink" class="gh-link" title="GitHub (wispeldev/muse2grid)">
+        <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+        <span data-no-i18n>wispeldev</span>
       </a>
       <select id="langSel" class="langsel" data-no-i18n onchange="setLang(this.value)" title="Language / Dil" aria-label="Language">
         <option value="en">English</option>
@@ -2322,10 +2349,7 @@ t = requests.post(<span class="s">"BASE/v1/videos"</span>, json={<span class="s"
     <div class="page-head">
       <div>
         <h1>Settings</h1>
-        <p class="page-sub">Configure API credentials, default output folder, queue timeouts, and quota protection.</p>
-      </div>
-      <div class="page-head-actions">
-        <button type="button" class="ghost mini" onclick="toggleRepoPanel()">Check for updates</button>
+        <p class="page-sub">Configure API credentials, default output folder, queue timeouts, quota protection, and updates.</p>
       </div>
     </div>
 
@@ -2410,6 +2434,43 @@ t = requests.post(<span class="s">"BASE/v1/videos"</span>, json={<span class="s"
             </div>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- Dedicated Updates & Extension Section -->
+    <div class="settings-section-title">Updates &amp; Browser Extension</div>
+    <div class="settings-grid">
+      <div class="card" id="appUpdateCard">
+        <div class="card-bar">
+          <h3 style="margin:0">Application Updates</h3>
+          <span class="badge info" id="setUpdBadge">Checking…</span>
+        </div>
+        <div class="hint" id="setUpdMeta">Checking GitHub repository (wispeldev/muse2grid) for new releases…</div>
+        <div class="upd-note">
+          After an update is downloaded, the server and dashboard will close so the new version can start cleanly.
+        </div>
+        <div class="upd-actions">
+          <button type="button" class="mini" id="btnSetUpgrade" onclick="upgradeNow()">Update Now</button>
+          <button type="button" class="ghost mini" onclick="loadRepoStatus(true)">Check Now</button>
+          <button type="button" class="ghost mini" onclick="toggleRepoPanel()">Details</button>
+        </div>
+      </div>
+
+      <div class="card" id="extUpdateCard">
+        <div class="card-bar">
+          <h3 style="margin:0">Browser Extension</h3>
+          <span class="badge ok" id="setExtBadge">v2.0.0</span>
+        </div>
+        <div class="hint">Download the latest Muse2Grid Cookie Importer extension. Browsers cannot auto-reload unpacked extensions, so follow the quick steps below after downloading.</div>
+        <div class="upd-actions" style="margin-bottom:12px">
+          <button type="button" class="mini" onclick="downloadExtensionAndGuide()">Download Extension (.zip)</button>
+          <button type="button" class="ghost mini" onclick="goTab('cookie')">Open Import Tab</button>
+        </div>
+        <ol class="ext-reload-steps" id="extReloadSteps">
+          <li>Extract the downloaded ZIP into your <code>extension/</code> folder.</li>
+          <li>Open <code>chrome://extensions</code> (or <code>edge://extensions</code>) and enable <b>Developer mode</b>.</li>
+          <li>Click the <b>Reload (↻)</b> button on <b>Muse2Grid Cookie Importer</b> — or click <b>Load unpacked</b> to add it fresh.</li>
+        </ol>
       </div>
     </div>
   </section>
@@ -3246,6 +3307,36 @@ Object.assign(I18N_TR, {
   "Show": "Göster",
   "Hide": "Gizle",
   "Log cleared.": "Log temizlendi."
+});
+
+Object.assign(I18N_TR, {
+  "Configure API credentials, default output folder, queue timeouts, quota protection, and updates.": "API bilgilerini, varsayılan çıktı klasörünü, kuyruk sürelerini, kota korumasını ve güncellemeleri yönetin.",
+  "Updates & Browser Extension": "Güncellemeler ve Tarayıcı Eklentisi",
+  "Application Updates": "Uygulama Güncellemeleri",
+  "Checking…": "Kontrol ediliyor…",
+  "Checking GitHub repository (wispeldev/muse2grid) for new releases…": "Yeni sürüm için GitHub deposu (wispeldev/muse2grid) kontrol ediliyor…",
+  "After an update is downloaded, the server and dashboard will close so the new version can start cleanly.": "Güncelleme indirildikten sonra yeni sürümün temiz başlaması için sunucu ve panel kapatılacaktır.",
+  "Update Now": "Şimdi Güncelle",
+  "Check Now": "Şimdi Kontrol Et",
+  "Details": "Detaylar",
+  "Installed:": "Kurulu sürüm:",
+  "Latest on GitHub:": "GitHub son sürüm:",
+  "Updating…": "Güncelleniyor…",
+  "Online update failed: ": "Çevrimiçi güncelleme başarısız: ",
+  "Browser Extension": "Tarayıcı Eklentisi",
+  "Download the latest Muse2Grid Cookie Importer extension. Browsers cannot auto-reload unpacked extensions, so follow the quick steps below after downloading.": "En güncel Muse2Grid Cookie Importer eklentisini indirin. Tarayıcılar paketlenmemiş eklentileri otomatik yenileyemediği için indirme sonrası aşağıdaki 3 adımı izleyin.",
+  "Download Extension (.zip)": "Eklentiyi İndir (.zip)",
+  "Open Import Tab": "İçe Aktar Sekmesi",
+  "Extension ZIP downloaded — follow the 3 reload steps below": "Eklenti ZIP indirildi — yenilemek için aşağıdaki 3 adımı izleyin",
+  "Extract the downloaded ZIP into your": "İndirilen ZIP dosyasını mevcut",
+  "folder.": "klasörünün üzerine açın.",
+  "and enable": "sayfasını açın ve",
+  "Developer mode": "Geliştirici modu",
+  "Click the": "Karttaki",
+  "Reload (↻)": "Yenile (↻)",
+  "button on": "butonuna tıklayın — ilk kurulumsa",
+  "Load unpacked": "Paketlenmemiş öğe yükle",
+  "to add it fresh.": "ile klasörü seçin."
 });
 
 /* ================= UI Language (EN / TR) ================= */
@@ -5377,13 +5468,27 @@ async function loadRepoStatus(force){
     const lVer = 'v' + (s.local_version || '1.5.0');
     const rVer = 'v' + (s.remote_version || s.local_version || '1.5.0');
 
-    const state = LANG === 'en'
-      ? (s.has_update ? 'Update available' : s.up_to_date === true ? 'Up to date' : 'Version status unconfirmed')
-      : (s.has_update ? 'Update available' : s.up_to_date === true ? 'Up to date' : 'Version status unconfirmed');
+    const state = s.has_update
+      ? t('Update available')
+      : s.up_to_date === true
+        ? t('Up to date')
+        : t('Version status unconfirmed');
     badge.className = 'badge ' + (s.has_update ? 'warn' : s.up_to_date === true ? 'ok' : 'mute');
     badge.textContent = `${state} · ${lVer} (${s.local_sha || 'unknown'})`;
     topBtn.classList.toggle('updpill-alert', !!s.has_update);
-    topBtn.innerHTML = `📦 <span id="repoTopTxt">${esc(lVer)} · ${esc(state)}</span>`;
+    topBtn.innerHTML = `<span id="repoTopTxt">${esc(lVer)} · ${esc(state)}</span>`;
+    if ($('setUpdBadge')) {
+      $('setUpdBadge').className = 'badge ' + (s.has_update ? 'warn' : s.up_to_date === true ? 'ok' : 'mute');
+      $('setUpdBadge').textContent = `${lVer} · ${state}`;
+    }
+    if ($('setUpdMeta')) {
+      const remTxt = s.remote_version ? `v${s.remote_version}` : (s.remote_sha || '—');
+      $('setUpdMeta').innerHTML = `${esc(t('Installed:'))} <code>${esc(lVer)}</code> · ${esc(t('Latest on GitHub:'))} <code>${esc(remTxt)}</code>` +
+        (s.remote_msg ? `<br><span style="color:var(--text)">${esc(s.remote_msg)}</span>` : '');
+    }
+    if ($('btnSetUpgrade')) {
+      $('btnSetUpgrade').disabled = !!s.managed_deployment;
+    }
     const bannerHighlights = LANG === 'en' ? (s.highlights_en || s.highlights) : s.highlights;
     $('updBannerVer').textContent = rVer + ' (' + (s.remote_sha || 'unknown') + ')';
     $('updBannerMsg').textContent = s.managed_deployment
@@ -5420,13 +5525,14 @@ async function loadRepoStatus(force){
 
 async function upgradeNow(){
   if (_lastRepoStatus?.managed_deployment) return toast('Container deployment: rebuild image from repo branch to update', 'warn');
-  const upgradePrompt = ('Update and restart from ')
-    + (_lastRepoStatus?.repo_url || '') + ' / ' + (_lastRepoStatus?.repo_ref || 'main')
-    + ('?');
+  const upgradePrompt = LANG === 'tr'
+    ? 'Güncelleme indirildikten sonra sunucu ve panel kapatılacaktır.\n\nDevam etmek istiyor musunuz?'
+    : 'After the update is downloaded, the server and dashboard will close.\n\nDo you want to continue?';
   if (!confirm(upgradePrompt)) return;
-  const btn1 = $('btnRepoPull'), btn2 = $('btnBannerUpgrade');
-  if (btn1) { btn1.disabled = true; btn1.innerHTML = '<span class="spin"></span>Updating…'; }
-  if (btn2) { btn2.disabled = true; btn2.innerHTML = '<span class="spin"></span>Updating…'; }
+  const btn1 = $('btnRepoPull'), btn2 = $('btnBannerUpgrade'), btn3 = $('btnSetUpgrade');
+  if (btn1) { btn1.disabled = true; btn1.innerHTML = '<span class="spin"></span>' + esc(t('Updating…')); }
+  if (btn2) { btn2.disabled = true; btn2.innerHTML = '<span class="spin"></span>' + esc(t('Updating…')); }
+  if (btn3) { btn3.disabled = true; btn3.innerHTML = '<span class="spin"></span>' + esc(t('Updating…')); }
   try{
     const r = await api('/admin/update/upgrade', {method: 'POST', body: JSON.stringify({restart: true})});
     toast('✓ ' + (r.message || 'Update complete') + ' — restarting service, page will auto-refresh...', 'ok');
@@ -5443,10 +5549,26 @@ async function upgradeNow(){
     };
     setTimeout(waitReady, 2500);
   }catch(e){
-    toast('Online update failed: ' + e.message, 'bad');
-    if (btn1) { btn1.disabled = false; btn1.textContent = '⚡ Update from GitHub and restart'; }
-    if (btn2) { btn2.disabled = false; btn2.textContent = '⚡ Upgrade online and restart'; }
+    toast(t('Online update failed: ') + e.message, 'bad');
+    if (btn1) { btn1.disabled = false; btn1.textContent = t('Update from GitHub and restart'); }
+    if (btn2) { btn2.disabled = false; btn2.textContent = t('Upgrade and restart'); }
+    if (btn3) { btn3.disabled = false; btn3.textContent = t('Update Now'); }
   }
+}
+
+function downloadExtensionAndGuide(){
+  const a = document.createElement('a');
+  a.href = '/admin/extension';
+  a.download = 'muse2grid-extension.zip';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  const box = $('extReloadSteps');
+  if (box) {
+    box.classList.add('is-highlighted');
+    setTimeout(() => box.classList.remove('is-highlighted'), 2800);
+  }
+  toast(t('Extension ZIP downloaded — follow the 3 reload steps below'), 'ok');
 }
 
 let generationQueueLoaded = false;

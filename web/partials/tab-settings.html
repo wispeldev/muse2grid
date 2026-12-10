@@ -3,10 +3,7 @@
     <div class="page-head">
       <div>
         <h1>Settings</h1>
-        <p class="page-sub">Configure API credentials, default output folder, queue timeouts, and quota protection.</p>
-      </div>
-      <div class="page-head-actions">
-        <button type="button" class="ghost mini" onclick="toggleRepoPanel()">Check for updates</button>
+        <p class="page-sub">Configure API credentials, default output folder, queue timeouts, quota protection, and updates.</p>
       </div>
     </div>
 
@@ -91,6 +88,43 @@
             </div>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- Dedicated Updates & Extension Section -->
+    <div class="settings-section-title">Updates &amp; Browser Extension</div>
+    <div class="settings-grid">
+      <div class="card" id="appUpdateCard">
+        <div class="card-bar">
+          <h3 style="margin:0">Application Updates</h3>
+          <span class="badge info" id="setUpdBadge">Checking…</span>
+        </div>
+        <div class="hint" id="setUpdMeta">Checking GitHub repository (wispeldev/muse2grid) for new releases…</div>
+        <div class="upd-note">
+          After an update is downloaded, the server and dashboard will close so the new version can start cleanly.
+        </div>
+        <div class="upd-actions">
+          <button type="button" class="mini" id="btnSetUpgrade" onclick="upgradeNow()">Update Now</button>
+          <button type="button" class="ghost mini" onclick="loadRepoStatus(true)">Check Now</button>
+          <button type="button" class="ghost mini" onclick="toggleRepoPanel()">Details</button>
+        </div>
+      </div>
+
+      <div class="card" id="extUpdateCard">
+        <div class="card-bar">
+          <h3 style="margin:0">Browser Extension</h3>
+          <span class="badge ok" id="setExtBadge">v2.0.0</span>
+        </div>
+        <div class="hint">Download the latest Muse2Grid Cookie Importer extension. Browsers cannot auto-reload unpacked extensions, so follow the quick steps below after downloading.</div>
+        <div class="upd-actions" style="margin-bottom:12px">
+          <button type="button" class="mini" onclick="downloadExtensionAndGuide()">Download Extension (.zip)</button>
+          <button type="button" class="ghost mini" onclick="goTab('cookie')">Open Import Tab</button>
+        </div>
+        <ol class="ext-reload-steps" id="extReloadSteps">
+          <li>Extract the downloaded ZIP into your <code>extension/</code> folder.</li>
+          <li>Open <code>chrome://extensions</code> (or <code>edge://extensions</code>) and enable <b>Developer mode</b>.</li>
+          <li>Click the <b>Reload (↻)</b> button on <b>Muse2Grid Cookie Importer</b> — or click <b>Load unpacked</b> to add it fresh.</li>
+        </ol>
       </div>
     </div>
   </section>
