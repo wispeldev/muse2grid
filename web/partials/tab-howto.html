@@ -1,0 +1,143 @@
+  <section class="tab" id="tab-howto">
+    <div class="page-head">
+      <div>
+        <h1>How To Use Muse2Grid</h1>
+        <p class="page-sub">Get running in four clear steps — from adding your first Muse account to connecting MCP or running live tests.</p>
+      </div>
+    </div>
+
+    <div class="howto-grid">
+      <!-- Step 1 -->
+      <article class="howto-step">
+        <div class="howto-step-head">
+          <span class="howto-num">1</span>
+          <h3>Start the local server from the system tray</h3>
+        </div>
+        <div class="howto-visual" aria-hidden="true">
+          <svg viewBox="0 0 400 116" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="12" y="18" width="96" height="80" rx="10" fill="#14171d" stroke="#2c3342"/>
+            <rect x="44" y="32" width="32" height="32" rx="8" fill="#10b981"/>
+            <text x="60" y="53" text-anchor="middle" fill="#04130d" font-family="Inter,sans-serif" font-weight="800" font-size="16">M</text>
+            <text x="60" y="84" text-anchor="middle" fill="#939ca9" font-family="Inter,sans-serif" font-size="11">Tray Icon</text>
+
+            <path d="M116 58 H148" stroke="#10b981" stroke-width="2" stroke-dasharray="4 3"/>
+            <polygon points="148,53 156,58 148,63" fill="#10b981"/>
+
+            <rect x="162" y="16" width="226" height="84" rx="10" fill="#14171d" stroke="#2c3342"/>
+            <rect x="176" y="28" width="198" height="22" rx="5" fill="#1a1e26" stroke="#10b981" stroke-opacity=".5"/>
+            <circle cx="188" cy="39" r="3.5" fill="#10b981"/>
+            <text x="199" y="43" fill="#f2f4f8" font-family="Inter,sans-serif" font-size="11">1) Background (Low RAM)</text>
+            <rect x="176" y="56" width="198" height="22" rx="5" fill="#1a1e26" stroke="#2c3342"/>
+            <circle cx="188" cy="67" r="3.5" fill="#38bdf8"/>
+            <text x="199" y="71" fill="#939ca9" font-family="Inter,sans-serif" font-size="11">2) Open Panel + Background</text>
+            <text x="275" y="92" text-anchor="middle" fill="#939ca9" font-family="ui-monospace,monospace" font-size="10">127.0.0.1:18610</text>
+          </svg>
+        </div>
+        <p>Click the <b>M</b> icon in your taskbar tray to control the server without opening any terminal window.</p>
+        <ul>
+          <li><b>Background (Low RAM):</b> Runs headless Chrome in the background with minimal memory use.</li>
+          <li><b>Visible Mode:</b> Shows the browser window so you can watch live requests or solve logins.</li>
+          <li><b>Stop:</b> Shuts down both the server and Chrome completely (0 MB RAM).</li>
+        </ul>
+      </article>
+
+      <!-- Step 2 -->
+      <article class="howto-step">
+        <div class="howto-step-head">
+          <span class="howto-num">2</span>
+          <h3>Add one or more Muse accounts</h3>
+        </div>
+        <div class="howto-visual" aria-hidden="true">
+          <svg viewBox="0 0 400 116" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="12" y="18" width="110" height="80" rx="10" fill="#14171d" stroke="#2c3342"/>
+            <text x="67" y="47" text-anchor="middle" fill="#f2f4f8" font-family="Inter,sans-serif" font-weight="600" font-size="12">muse.ai</text>
+            <text x="67" y="65" text-anchor="middle" fill="#939ca9" font-family="Inter,sans-serif" font-size="10.5">Any email / login</text>
+            <rect x="30" y="74" width="74" height="14" rx="4" fill="#1a1e26"/>
+            <text x="67" y="84" text-anchor="middle" fill="#10b981" font-family="ui-monospace,monospace" font-size="9.5">hatch_sess</text>
+
+            <path d="M128 58 H160" stroke="#10b981" stroke-width="2" stroke-dasharray="4 3"/>
+            <polygon points="160,53 168,58 160,63" fill="#10b981"/>
+
+            <rect x="174" y="18" width="214" height="80" rx="10" fill="#14171d" stroke="#2c3342"/>
+            <text x="190" y="38" fill="#f2f4f8" font-family="Inter,sans-serif" font-weight="600" font-size="12">Account Pool</text>
+            <rect x="190" y="48" width="182" height="16" rx="4" fill="#1a1e26"/>
+            <circle cx="200" cy="56" r="3" fill="#10b981"/>
+            <text x="209" y="60" fill="#f2f4f8" font-family="ui-monospace,monospace" font-size="10">muse-01 · Active</text>
+            <rect x="190" y="70" width="182" height="16" rx="4" fill="#1a1e26"/>
+            <circle cx="200" cy="78" r="3" fill="#10b981"/>
+            <text x="209" y="82" fill="#f2f4f8" font-family="ui-monospace,monospace" font-size="10">muse-02 · Active</text>
+          </svg>
+        </div>
+        <p>Sign into <b>muse.ai</b> in your browser using any email provider, then import the session cookie.</p>
+        <ul>
+          <li><b>One-click extension:</b> Open <b>Import Cookies</b> and use the browser extension to send your cookie straight to the pool.</li>
+          <li><b>Manual paste:</b> Paste <code>hatch_sess=...</code> directly in <b>Account Pool</b> (supports bulk import).</li>
+          <li><b>Manage anytime:</b> Add, test, disable, or delete accounts directly from the Account Pool table.</li>
+        </ul>
+      </article>
+
+      <!-- Step 3 -->
+      <article class="howto-step">
+        <div class="howto-step-head">
+          <span class="howto-num">3</span>
+          <h3>Set your output folder &amp; test in Playground</h3>
+        </div>
+        <div class="howto-visual" aria-hidden="true">
+          <svg viewBox="0 0 400 116" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="12" y="14" width="174" height="88" rx="10" fill="#14171d" stroke="#2c3342"/>
+            <rect x="24" y="24" width="150" height="19" rx="5" fill="#1a1e26" stroke="#10b981" stroke-opacity=".6"/>
+            <text x="34" y="37" fill="#f2f4f8" font-family="Inter,sans-serif" font-size="10.5">Chat &amp; Files</text>
+            <rect x="24" y="48" width="150" height="19" rx="5" fill="#1a1e26" stroke="#2c3342"/>
+            <text x="34" y="61" fill="#939ca9" font-family="Inter,sans-serif" font-size="10.5">Image Generation</text>
+            <rect x="24" y="72" width="150" height="19" rx="5" fill="#1a1e26" stroke="#2c3342"/>
+            <text x="34" y="85" fill="#939ca9" font-family="Inter,sans-serif" font-size="10.5">Video Generation</text>
+
+            <path d="M192 58 H224" stroke="#10b981" stroke-width="2" stroke-dasharray="4 3"/>
+            <polygon points="224,53 232,58 224,63" fill="#10b981"/>
+
+            <rect x="234" y="20" width="158" height="76" rx="10" fill="#14171d" stroke="#2c3342"/>
+            <path d="M248 44 h12 l3 4 h15 v18 h-30 z" fill="none" stroke="#10b981" stroke-width="1.8"/>
+            <text x="288" y="54" fill="#f2f4f8" font-family="Inter,sans-serif" font-weight="600" font-size="11.5">Output Folder</text>
+            <text x="288" y="69" fill="#939ca9" font-family="Inter,sans-serif" font-size="9.5">Images · Videos · Files</text>
+          </svg>
+        </div>
+        <p>Open <b>API Playground</b> to expand Chat, Image, or Video panels and verify everything works live.</p>
+        <ul>
+          <li><b>Choose any folder:</b> Click <b>Browse</b> in Playground, Media &amp; Files, or Settings to pick where outputs save.</li>
+          <li><b>Track live jobs:</b> Check <b>Queue &amp; Tasks</b> to watch waiting or running tasks in real time.</li>
+          <li><b>Browse results:</b> Every saved image, video, and file appears in <b>Media &amp; Files</b>.</li>
+        </ul>
+      </article>
+
+      <!-- Step 4 -->
+      <article class="howto-step">
+        <div class="howto-step-head">
+          <span class="howto-num">4</span>
+          <h3>Connect Antigravity, Cursor, or any OpenAI app</h3>
+        </div>
+        <div class="howto-visual" aria-hidden="true">
+          <svg viewBox="0 0 400 116" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="12" y="18" width="128" height="80" rx="10" fill="#14171d" stroke="#2c3342"/>
+            <text x="76" y="45" text-anchor="middle" fill="#f2f4f8" font-family="Inter,sans-serif" font-weight="600" font-size="11.5">AI Editor / App</text>
+            <text x="76" y="63" text-anchor="middle" fill="#939ca9" font-family="Inter,sans-serif" font-size="10.5">Antigravity · Cursor</text>
+            <text x="76" y="79" text-anchor="middle" fill="#939ca9" font-family="Inter,sans-serif" font-size="10.5">OpenAI SDK</text>
+
+            <path d="M146 58 H178" stroke="#10b981" stroke-width="2" stroke-dasharray="4 3"/>
+            <polygon points="178,53 186,58 178,63" fill="#10b981"/>
+
+            <rect x="184" y="18" width="208" height="80" rx="10" fill="#14171d" stroke="#2c3342"/>
+            <text x="288" y="43" text-anchor="middle" fill="#10b981" font-family="Inter,sans-serif" font-weight="700" font-size="12">Muse2Grid MCP &amp; API</text>
+            <text x="288" y="62" text-anchor="middle" fill="#f2f4f8" font-family="Inter,sans-serif" font-size="11">Up to 6 parallel workers</text>
+            <text x="288" y="79" text-anchor="middle" fill="#939ca9" font-family="ui-monospace,monospace" font-size="9">muse-spark · muse-image · muse-video</text>
+          </svg>
+        </div>
+        <p>Copy your <b>BASE URL</b> and <b>API Key</b> from <b>Settings</b>, or register <code>mcp_server.py</code> in your AI editor:</p>
+        <pre class="howto-code">"muse": { "command": "python", "args": ["path/to/muse2grid/mcp_server.py"] }</pre>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="mini" onclick="goTab('play')">Open Playground</button>
+          <button type="button" class="ghost mini" onclick="goTab('pool')">Open Account Pool</button>
+          <button type="button" class="ghost mini" onclick="goTab('docs')">Full API Docs</button>
+        </div>
+      </article>
+    </div>
+  </section>

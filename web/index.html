@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muse2Grid — Local Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- @style styles/base.css -->
+<!-- @style styles/layout.css -->
+<!-- @style styles/components.css -->
+<!-- @style styles/responsive.css -->
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <div class="logo">
+      <span class="logo-mark" aria-hidden="true">M</span>
+      <span>Muse2Grid</span>
+      <small>Local API &amp; MCP</small>
+      <span class="header-meta">
+        <a href="https://github.com/wispeldev/muse2grid" target="_blank" id="repoHomeLink" class="pill" title="Open GitHub repository (wispeldev/muse2grid)">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+          <b>GitHub</b>
+        </a>
+        <button class="ghost mini" onclick="toggleRepoPanel()" id="btnRepoTop" title="Check version and repository updates">
+          <span id="repoTopTxt">Updates</span>
+        </button>
+      </span>
+    </div>
+    <div class="pills">
+      <span class="pill" id="pSvc"><span class="led"></span>Service <b>—</b></span>
+      <span class="pill" id="pAcc"><span class="led"></span>Accounts <b>—</b></span>
+      <span class="pill" id="pBr"><span class="led"></span>Browser <b>—</b></span>
+      <span class="live" id="live" style="display:none"><span class="led"></span>Auto refresh</span>
+      <span class="keybox" id="keyBox">
+        <span class="lbl" id="keyLbl">API Key</span>
+        <input id="key" type="password" placeholder="Paste m2a_ key" autocomplete="off">
+        <button class="ghost mini" onclick="saveKey()">Save</button>
+      </span>
+      <select id="langSel" class="langsel" data-no-i18n onchange="setLang(this.value)" title="Language / Dil" aria-label="Language">
+        <option value="en">English</option>
+        <option value="tr">Türkçe</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <nav class="tabs" aria-label="Main navigation">
+      <div class="nav-group">Workspace</div>
+      <button class="active" data-t="pool">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Account Pool</span>
+      </button>
+      <button data-t="tasks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+        <span>Queue &amp; Tasks</span>
+        <span class="nav-badge" id="navQueueBadge">0</span>
+      </button>
+      <button data-t="media">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span>Media &amp; Files</span>
+      </button>
+
+      <div class="nav-group">Studio</div>
+      <button data-t="play">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+        <span>API Playground</span>
+      </button>
+
+      <div class="nav-group">Guide &amp; System</div>
+      <button data-t="howto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>How To</span>
+      </button>
+      <button data-t="cookie">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        <span>Import Cookies</span>
+      </button>
+      <button data-t="docs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>API Docs</span>
+      </button>
+      <button data-t="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </aside>
+
+  <div class="app-content">
+    <main>
+      <div class="banner" id="updateBanner" style="align-items:center;justify-content:space-between;flex-wrap:wrap">
+        <div style="display:flex;gap:12px;align-items:flex-start;flex:1;min-width:260px">
+          <div>
+            <b>A new Muse2Grid release is available</b>
+            <span id="updBannerVer" class="badge info" style="margin-left:8px">New version</span><br>
+            <span id="updBannerMsg" style="color:var(--muted);font-size:13px">Upgrade online while keeping your local .env settings and Account Pool intact.</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button onclick="upgradeNow()" id="btnBannerUpgrade">Upgrade and restart</button>
+          <button class="ghost mini" onclick="toggleRepoPanel()">View changes</button>
+          <button class="ghost mini" onclick="dismissUpdateBanner()">Later</button>
+        </div>
+      </div>
+
+      <div class="card" id="repoPanel" style="display:none;margin-bottom:16px">
+        <h3>
+          Repository version check &amp; update
+          <a href="https://github.com/wispeldev/muse2grid" target="_blank" id="repoPanelLink" class="tag">wispeldev/muse2grid ↗</a>
+          <span id="repoBadge" class="badge info" style="margin-left:auto">Checking…</span>
+        </h3>
+        <div class="hint" id="repoStatusDesc" data-i18n="repo-status-desc">Check for updates from GitHub. Your local <code>.env</code> and <code>data/</code> Account Pool are preserved.</div>
+        <div id="repoCommitsBox" style="margin-top:10px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:13px"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button onclick="upgradeNow()" id="btnRepoPull">Update from GitHub and restart</button>
+          <button class="ghost" onclick="loadRepoStatus(true)">Check for updates</button>
+          <a id="repoCommitsLink" href="https://github.com/wispeldev/muse2grid/commits/main" target="_blank" class="btnlike ghostlike" style="padding:7px 13px;font-size:13px">Commit history ↗</a>
+        </div>
+      </div>
+
+      <div class="banner" id="authBanner">
+        <div data-i18n="auth-banner">
+          <b>Enter your API Key to load console data</b><br>
+          <span style="color:var(--muted)">
+            This is your local Muse2Grid access key starting with <code>m2a_</code> (not your Muse account password).
+            Paste it in the top-right box and click Save.
+          </span>
+        </div>
+      </div>
+
+      <div class="notice-card" id="extensionUpgradeNotice" role="note" style="display:none">
+        <div class="notice-body" data-i18n="extension-upgrade-notice"><b>Browser extension v2.0.0 available</b> — Reload the unpacked extension in <code>chrome://extensions</code> after downloading. <a href="/admin/extension">Download extension</a></div>
+        <button class="notice-close" type="button" aria-label="Dismiss notice" onclick="this.parentElement.style.display='none'">×</button>
+      </div>
+
+      <!-- @include partials/tab-pool.html -->
+
+      <!-- @include partials/tab-tasks.html -->
+
+      <!-- @include partials/tab-media.html -->
+
+      <!-- @include partials/tab-play.html -->
+
+      <!-- @include partials/tab-howto.html -->
+
+      <!-- @include partials/tab-cookie.html -->
+
+      <!-- @include partials/tab-docs.html -->
+
+      <!-- @include partials/tab-settings.html -->
+    </main>
+
+    <footer>
+      <span>Muse2Grid by <a href="https://github.com/wispeldev/muse2grid" target="_blank">wispeldev</a> · Local Multi-Account API &amp; MCP</span>
+    </footer>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<dialog id="mediaDialog" class="media-dialog" aria-labelledby="mediaPreviewTitle">
+  <header><h2 id="mediaPreviewTitle" data-no-i18n></h2><button class="btn" type="button" onclick="closeMediaPreview()">Close preview</button></header>
+  <div id="mediaPlayer"></div>
+</dialog>
+
+<dialog id="proxyDialog" class="proxy-dialog" aria-labelledby="proxyTitle" aria-describedby="proxyHelp">
+  <form id="proxyForm">
+    <h2 id="proxyTitle">Account proxy</h2>
+    <p class="hint" id="proxyHelp">The account's browser, session checks and keep-alive use the same proxy. A proxy failure is reported without falling back to a direct connection.</p>
+    <label for="proxyMode">Connection mode</label>
+    <select id="proxyMode">
+      <option value="default">Default network</option>
+      <option value="proxy">Use a proxy</option>
+    </select>
+    <div id="proxyFields">
+      <label for="proxyServer">Proxy address or full URL</label>
+      <input id="proxyServer" type="text" placeholder="socks5://user:password@proxy.example.com:1080" autocomplete="off" spellcheck="false">
+      <p class="hint">Paste an HTTP, SOCKS5 or SOCKS5h URL including credentials and test it immediately, without saving.</p>
+      <details class="proxy-auth"><summary>Enter credentials manually (optional)</summary>
+        <label for="proxyUsername">Proxy username (optional)</label>
+        <input id="proxyUsername" type="text" autocomplete="off" spellcheck="false">
+        <label for="proxyPassword">Proxy password</label>
+        <input id="proxyPassword" type="password" autocomplete="new-password" aria-describedby="proxyPasswordHelp">
+        <p class="hint" id="proxyPasswordHelp">The saved password is never shown. Leave it blank to keep it when the server and username are unchanged; enter it again after changing either.</p>
+      </details>
+    </div>
+    <p class="hint">Wait for the account's active task to finish before editing its proxy. Saved changes apply to the next request.</p>
+    <div id="proxyError" role="alert"></div>
+    <div id="proxyResult" class="hint" role="status" aria-live="polite" style="white-space:pre-line;overflow-wrap:anywhere"></div>
+    <div class="proxy-actions">
+      <button type="button" class="ghost" id="proxyTest">Test connection</button>
+      <button type="button" class="danger" id="proxyRemove">Remove proxy</button>
+      <button type="button" class="ghost" onclick="$('proxyDialog').close()">Cancel</button>
+      <button type="submit" id="proxySave">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- @script js/i18n-tr.js -->
+<!-- @script js/i18n.js -->
+<!-- @script js/core.js -->
+<!-- @script js/pool.js -->
+<!-- @script js/tasks.js -->
+<!-- @script js/media.js -->
+<!-- @script js/playground.js -->
+<!-- @script js/updater.js -->
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Muse2Grid Cookie Importer",
+    "description": "Extension name"
+  },
+  "extDesc": {
+    "message": "Import your muse.ai login cookies into your local muse2grid service in one click. No terminal needed.",
+    "description": "Extension description"
+  }
+}

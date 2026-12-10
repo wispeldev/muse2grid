@@ -1,0 +1,79 @@
+/* ================= UI Language (EN / TR) ================= */
+const LANG_KEY = 'muse2api_lang';
+const LANG = (() => {
+  try {
+    const v = localStorage.getItem(LANG_KEY);
+    if (v === 'en' || v === 'tr') return v;
+  } catch (e) {}
+  return 'en';
+})();
+
+function setLang(lang) {
+  const target = (lang === 'tr') ? 'tr' : 'en';
+  try { localStorage.setItem(LANG_KEY, target); } catch (e) {}
+  location.reload();
+}
+
+function t(s) {
+  if (typeof s !== 'string' || !s) return s;
+  if (LANG === 'tr' && typeof I18N_TR !== 'undefined') {
+    if (Object.prototype.hasOwnProperty.call(I18N_TR, s)) return I18N_TR[s];
+    if (typeof I18N_TR_PATTERNS !== 'undefined') {
+      for (const [re, rep] of I18N_TR_PATTERNS) {
+        if (re.test(s)) return s.replace(re, rep);
+      }
+    }
+  }
+  return s;
+}
+
+function translateNode(root) {
+  if (!root || LANG !== 'tr' || typeof I18N_TR === 'undefined') return;
+  if (root.nodeType === 3) {
+    const raw = root.nodeValue;
+    if (!raw || !raw.trim()) return;
+    const trimmed = raw.trim();
+    const rep = t(trimmed);
+    if (rep !== trimmed) root.nodeValue = raw.replace(trimmed, rep);
+    return;
+  }
+  if (root.nodeType !== 1) return;
+  const tag = root.tagName;
+  if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'PRE') return;
+  if (root.dataset && root.dataset.i18n && typeof I18N_TR_HTML !== 'undefined' && I18N_TR_HTML[root.dataset.i18n]) {
+    if (!root.dataset.i18nApplied) {
+      root.innerHTML = I18N_TR_HTML[root.dataset.i18n];
+      root.dataset.i18nApplied = '1';
+      return;
+    }
+  }
+  for (const attr of ['placeholder', 'title', 'aria-label']) {
+    const v = root.getAttribute(attr);
+    if (v) {
+      const nv = t(v.trim());
+      if (nv !== v.trim()) root.setAttribute(attr, nv);
+    }
+  }
+  for (const ch of root.childNodes) translateNode(ch);
+}
+
+function initI18n() {
+  document.documentElement.lang = LANG;
+  const sel = document.getElementById('langSel');
+  if (sel) {
+    sel.value = LANG;
+    sel.addEventListener('change', (e) => setLang(e.target.value));
+  }
+  if (LANG === 'tr') {
+    document.title = t(document.title);
+    translateNode(document.body);
+    const mo = new MutationObserver((muts) => {
+      for (const m of muts) {
+        for (const n of m.addedNodes) translateNode(n);
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  }
+}
+
+window.addEventListener('DOMContentLoaded', initI18n);

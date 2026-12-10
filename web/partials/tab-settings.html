@@ -1,0 +1,93 @@
+  
+  <section class="tab" id="tab-settings">
+    <div class="page-head">
+      <div>
+        <h1>Settings</h1>
+        <p class="page-sub">Configure API credentials, default output folder, queue timeouts, and quota protection.</p>
+      </div>
+    </div>
+
+    <div class="settings-grid">
+      <div class="card card-accent">
+        <h3>Connection Info <span class="tag">Use these values in your client</span></h3>
+        <div class="hint">Put the two values below into your project to start calling the API. BASE URL is the API address prefix.</div>
+        <div class="field-stack">
+          <div>
+            <label>BASE URL (API address)</label>
+            <div class="copyline">
+              <input type="text" id="inBase" readonly>
+              <button class="ghost mini" onclick="copyEl('inBase')">Copy</button>
+            </div>
+          </div>
+          <div>
+            <label>API Key (access key)</label>
+            <div class="copyline">
+              <input type="text" id="inKey" readonly>
+              <button class="ghost mini" onclick="toggleKey()" id="keyEye">Show</button>
+              <button class="ghost mini" onclick="copyKey()">Copy</button>
+              <button class="danger mini" onclick="rotateKey()">Regenerate</button>
+            </div>
+          </div>
+        </div>
+        <div class="hint" style="margin:14px 0 0" data-i18n="model-names-hint">
+          Models: <code>muse-spark</code> (chat/code), <code>muse-image</code> (image), <code>muse-video</code> (video).
+          See the Integration Docs tab for full examples.
+        </div>
+      </div>
+
+      <div class="card" id="outputDirSettingsPanel">
+        <h3>Default Output Folder</h3>
+        <div class="hint">Generated images, videos, and Playground file downloads are saved here. MCP agents specifying an explicit project path still save directly to that project.</div>
+        <div class="field-stack">
+          <div>
+            <label for="settingsOutputDir">Folder path</label>
+            <input type="text" id="settingsOutputDir" placeholder="Default: data/media" spellcheck="false">
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="ghost mini" onclick="browseOutputDir('settingsOutputDir')">Browse</button>
+            <button type="button" class="mini" onclick="saveOutputDir('settingsOutputDir')">Save folder</button>
+            <button type="button" class="ghost mini" onclick="openOutputDir()">Open folder</button>
+            <button type="button" class="ghost mini" onclick="resetOutputDir()">Reset default</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="generationQueuePanel">
+        <h3>
+          <svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          Queue and generation timeouts
+        </h3>
+        <div class="hint">Queue time does not consume the generation budget. Execution starts after acquiring a slot and account; retry account waits are excluded too.</div>
+        <form id="generationQueueForm" onsubmit="event.preventDefault();saveGenerationQueue()">
+          <div class="field-stack">
+            <div>
+              <label for="generationQueueTimeout">Separate queue timeout (seconds; 0 = unlimited)</label>
+              <input id="generationQueueTimeout" type="number" min="0" max="86400" required value="3600">
+            </div>
+            <div class="hint" id="generationQueueSummary" style="margin:0"></div>
+            <div>
+              <button id="generationQueueSave" type="submit">Save queue settings</button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="card" id="poolPolicyPanel">
+        <h3>
+          <svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Weekly Quota Guard &amp; Cooldown Policy
+        </h3>
+        <div class="hint">When an account reaches this weekly usage percentage, it is automatically moved to Cooldown to protect non-expiring 1B bonus tokens, and returns to the Active Pool once the weekly quota resets.</div>
+        <form id="poolPolicyForm" onsubmit="event.preventDefault();savePoolPolicy('settingsWeeklyLimit')">
+          <div class="field-stack">
+            <div>
+              <label for="settingsWeeklyLimit">Weekly Cooldown Threshold (%, 1–100)</label>
+              <input id="settingsWeeklyLimit" type="number" min="1" max="100" required value="80">
+            </div>
+            <div>
+              <button type="submit">Save Threshold</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>

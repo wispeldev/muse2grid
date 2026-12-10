@@ -1,0 +1,64 @@
+  
+  <section class="tab" id="tab-media">
+    <div class="page-head">
+      <div>
+        <h1>Media &amp; Files</h1>
+        <p class="page-sub">All generated images, videos, and downloaded Muse files stored in your chosen output folder.</p>
+      </div>
+    </div>
+
+    <div class="output-dir-bar" data-output-bar>
+      <span class="output-dir-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span>Output folder</span>
+      </span>
+      <input type="text" class="output-dir-input" id="mediaOutputDir" placeholder="Default: data/media" spellcheck="false">
+      <div class="output-dir-actions">
+        <button type="button" class="ghost mini" onclick="browseOutputDir('mediaOutputDir')">Browse</button>
+        <button type="button" class="mini" onclick="saveOutputDir('mediaOutputDir')">Save</button>
+        <button type="button" class="ghost mini" onclick="openOutputDir()">Open folder</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-bar" style="margin-bottom:14px">
+        <div class="card-bar-left">
+          <h3 style="margin:0">
+            Saved items <span class="tag" id="mediaCount">0</span>
+          </h3>
+          <div class="media-seg" role="group" aria-label="Filter by type">
+            <button type="button" class="seg-btn active" data-mkind="" onclick="setMediaKind('')">All</button>
+            <button type="button" class="seg-btn" data-mkind="video" onclick="setMediaKind('video')">Video</button>
+            <button type="button" class="seg-btn" data-mkind="image" onclick="setMediaKind('image')">Image</button>
+            <button type="button" class="seg-btn" data-mkind="file" onclick="setMediaKind('file')">Files</button>
+          </div>
+        </div>
+        <div class="card-bar-right">
+          <button class="ghost mini icon-btn" onclick="loadMedia()" title="Refresh" aria-label="Refresh">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+          <button class="ghost mini icon-btn" id="btnSelectAllMedia" onclick="toggleSelectAllMedia()" title="Select all" aria-label="Select all">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </button>
+          <button class="danger mini icon-btn sel-del-btn" id="btnDelSelectedMedia" onclick="delSelectedMedia()" title="Delete selected" aria-label="Delete selected" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            <span id="selMediaCount">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid" id="mediaGrid"><div class="empty">Loading…</div></div>
+
+      <div class="pager-bar" id="mediaPager">
+        <div class="pager-info" id="mediaPagerInfo">0 files total</div>
+        <div class="pager-ctrl">
+          <div class="pager-btns" id="mediaPagerBtns"></div>
+          <select id="mediaPageSize" class="filter-sel pager-size" onchange="onMediaPageSizeChange()" aria-label="Items per page">
+            <option value="12">12 / page</option>
+            <option value="24" selected>24 / page</option>
+            <option value="48">48 / page</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
