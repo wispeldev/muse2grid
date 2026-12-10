@@ -2462,15 +2462,41 @@ class MuseEngine:
         return 0;
     })()"""
 
-    def _set_input_files(self, paths: list[str]):
-        """Internal helper."""
-        res = self.page.send("Runtime.evaluate", {
-            "expression": self._FILE_INPUT_JS, "returnByValue": False})
-        object_id = (res.get("result", {}).get("result", {}) or {}).get("objectId")
+    def _set_input_files(self, paths: list[str], clear_first: bool = True):
+        """Attach files to composer input[type=file], clearing value first so retries always fire React onChange."""
+        t_end = time.monotonic() + 8.0
+        object_id = None
+        while time.monotonic() < t_end:
+            res = self.page.send("Runtime.evaluate", {
+                "expression": self._FILE_INPUT_JS, "returnByValue": False})
+            object_id = (res.get("result", {}).get("result", {}) or {}).get("objectId")
+            if object_id:
+                break
+            time.sleep(0.25)
         if not object_id:
             raise MuseGenerationError("File upload input not found; generation stopped")
+        if clear_first:
+            try:
+                self.page.send("Runtime.callFunctionOn", {
+                    "objectId": object_id,
+                    "functionDeclaration": "function(){ try { this.value = ''; } catch(e) {} }",
+                })
+            except Exception:
+                pass
         self.page.send("DOM.setFileInputFiles",
                        {"files": paths, "objectId": object_id}, timeout=60)
+        try:
+            self.page.send("Runtime.callFunctionOn", {
+                "objectId": object_id,
+                "functionDeclaration": (
+                    "function(){ try {"
+                    " this.dispatchEvent(new Event('input', {bubbles:true}));"
+                    " this.dispatchEvent(new Event('change', {bubbles:true}));"
+                    "} catch(e) {} }"
+                ),
+            })
+        except Exception:
+            pass
 
     def _attach_images(self, image_data: list[str], allow_text: bool = False) -> dict | None:
         """Internal helper."""
@@ -2574,25 +2600,28 @@ class MuseEngine:
             # A remove button proves attachment presence, not upstream processing success.
             # Wait for each file to mount before feeding the next one so rapid consecutive
             # DOM.setFileInputFiles calls do not overwrite React's in-flight upload state.
-            deadline = time.monotonic() + max(30.0, 15.0 * len(file_paths))
+            deadline = time.monotonic() + max(35.0, 15.0 * len(file_paths))
             attached_count = 0
+            # Give cold tabs a short beat for React upload handlers to hydrate before first attach
+            time.sleep(0.6)
             for expected, path in enumerate(file_paths, 1):
                 try:
-                    self._set_input_files([path])
+                    self._set_input_files([path], clear_first=True)
                 except MuseGenerationError:
                     raise
                 except Exception as e:
                     raise MuseGenerationError("Failed to attach reference file; generation stopped") from e
-                retry_at = time.monotonic() + 8.0
-                retried = False
+                retry_at = time.monotonic() + 7.0
+                retries = 0
                 while time.monotonic() < deadline:
                     attached_count = int(self.page.js(self._ATTACHED_COUNT_JS) or 0)
                     if attached_count >= expected:
                         break
-                    if not retried and time.monotonic() >= retry_at:
-                        retried = True
+                    if retries < 2 and time.monotonic() >= retry_at:
+                        retries += 1
+                        retry_at = time.monotonic() + 8.0
                         try:
-                            self._set_input_files([path])
+                            self._set_input_files([path], clear_first=True)
                         except MuseGenerationError:
                             raise
                         except Exception as e:
