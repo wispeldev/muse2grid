@@ -1113,6 +1113,40 @@ button.mini,.btnlike.mini{height:28px;padding:0 10px;font-size:12.5px}
 .ext-reload-steps li:last-child{margin-bottom:0}
 .ext-reload-steps b{color:var(--text);font-weight:600}
 
+/* Decluttered Pool Settings & Add Account Drawers */
+.pool-drawer{
+  background:var(--panel);border:1px solid var(--line2);border-radius:var(--radius);
+  padding:14px 16px 16px;margin-bottom:14px;animation:fade .16s var(--ease);
+}
+.pool-drawer-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--line);
+  font-size:14px;color:var(--text);
+}
+.pool-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pool-setting-box{
+  background:var(--bg2);border:1px solid var(--line);border-radius:8px;
+  padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+}
+.pool-setting-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pool-setting-title{font-size:13.5px;font-weight:600;color:var(--text)}
+.pool-setting-sub{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.quota-slider-row{
+  display:flex;align-items:center;gap:10px;
+  transition:opacity .16s var(--ease);
+}
+.quota-slider-row.is-disabled{opacity:.45;pointer-events:none}
+.quota-slider-row input[type=range]{
+  flex:1;accent-color:var(--accent);cursor:pointer;height:6px;padding:0;border:0;background:transparent;
+}
+.quota-pct-pill{
+  min-width:46px;text-align:center;font-size:13px;font-weight:700;
+  font-family:ui-monospace,monospace;color:var(--accent);
+  background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);
+  border-radius:6px;padding:3px 7px;
+}
+@media (max-width:900px){.pool-settings-grid{grid-template-columns:1fr}}
+
   
   @media (max-width:1480px){
     aside.sidebar{flex:0 0 184px;width:184px;padding:14px 10px 20px}
@@ -1331,11 +1365,11 @@ button.mini,.btnlike.mini{height:28px;padding:0 10px;font-size:12.5px}
     <div class="page-head">
       <div>
         <h1>Account Pool</h1>
-        <p class="page-sub">Manage your Muse sessions, quotas, and pool health.</p>
+        <p class="page-sub">Manage your Muse sessions, safe quota guard, and pool health.</p>
       </div>
       <div class="page-head-actions">
-        <button type="button" class="ghost mini" onclick="goTab('howto')">How To Guide</button>
-        <button type="button" class="mini" onclick="openAddAccDrawer()">+ Add Account</button>
+        <button type="button" class="ghost mini" id="btnTogglePoolSettings" onclick="togglePoolDrawer('poolSettingsDrawer')">Pool Settings</button>
+        <button type="button" class="mini" onclick="togglePoolDrawer('addAccDrawer', 'newCookie')">+ Add Account</button>
       </div>
     </div>
 
@@ -1344,7 +1378,7 @@ button.mini,.btnlike.mini{height:28px;padding:0 10px;font-size:12.5px}
       <button class="ghost mini" onclick="goTab('cookie')">Import Cookies</button>
     </div>
 
-    <!-- Clean architectural single-row KPI bar -->
+    <!-- Clean single-row KPI bar -->
     <div class="kpi-strip">
       <div class="kpi-cell">
         <span class="kpi-k">Active Pool</span>
@@ -1368,73 +1402,94 @@ button.mini,.btnlike.mini{height:28px;padding:0 10px;font-size:12.5px}
       </div>
       <span id="sDis" style="display:none">0</span>
       <span id="sMedia" style="display:none">0</span>
+      <span id="poolCount" style="display:none">0</span>
     </div>
 
-    <!-- Collapsible Add Account Drawer -->
-    <details class="add-drawer" id="addAccDrawer">
-      <summary>
-        <div class="add-drawer-left">
-          <span class="add-drawer-plus" aria-hidden="true">+</span>
-          <div>
-            <div class="add-drawer-title">Add Account</div>
-            <div class="add-drawer-sub">Paste a muse.ai session cookie (single or batch) or use the browser extension.</div>
-          </div>
-        </div>
-        <div class="add-drawer-right">
-          <span class="drawer-help-link" onclick="event.preventDefault();event.stopPropagation();goTab('howto')">How to get cookies →</span>
-          <svg class="play-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </div>
-      </summary>
-      <div class="add-drawer-body">
-        <div class="hint" data-i18n="add-account-hint">
-          Paste the <b>muse.ai</b> cookie string copied from your browser. Required cookie:
-          <code>hatch_sess</code> (<code>hatch_vml</code> is optional).
-          For bulk import, enter one account per line: <code>Label | cookie_string</code>.
-        </div>
-        <div class="add-acc-grid">
-          <div class="add-acc-cookie">
-            <label for="newCookie">Cookie string</label>
-            <textarea id="newCookie" rows="3" placeholder="hatch_sess=...; hatch_vml=...&#10;or bulk:&#10;acc-01 | hatch_sess=...; hatch_vml=..."></textarea>
-          </div>
-          <div class="add-acc-side">
+    <!-- Hidden-by-default Pool Settings Drawer (Safe Quota Guard + Randomized Keep-Alive) -->
+    <div class="pool-drawer" id="poolSettingsDrawer" style="display:none">
+      <div class="pool-drawer-head">
+        <strong>Pool Settings</strong>
+        <button type="button" class="ghost mini" onclick="togglePoolDrawer('poolSettingsDrawer')">Close</button>
+      </div>
+      <div class="pool-settings-grid">
+        <div class="pool-setting-box">
+          <div class="pool-setting-top">
             <div>
-              <label for="newLabel">Account label (optional)</label>
-              <input type="text" id="newLabel" placeholder="e.g. muse-main">
+              <div class="pool-setting-title">Safe Quota Guard</div>
+              <div class="pool-setting-sub">Automatically move accounts to Cooldown at this weekly usage threshold to protect bonus tokens.</div>
             </div>
-            <div class="add-acc-actions">
-              <button type="button" class="primary-lg" onclick="addAccount(false)">Import accounts</button>
-              <button type="button" class="ghost" onclick="document.getElementById('newCookie').value='';">Clear</button>
+            <label class="switch" title="Enable / disable Safe Quota Guard">
+              <input type="checkbox" id="safeQuotaToggle" checked onchange="onSafeQuotaToggleChange()">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="quota-slider-row" id="safeQuotaControls">
+            <input type="range" id="safeQuotaSlider" min="5" max="100" step="1" value="80" oninput="onSafeQuotaSliderInput(this.value)">
+            <span class="quota-pct-pill" id="safeQuotaVal">80%</span>
+            <button type="button" class="mini" onclick="saveSafeQuota()">Save</button>
+          </div>
+        </div>
+
+        <div class="pool-setting-box">
+          <div class="pool-setting-top">
+            <div>
+              <div class="pool-setting-title">Auto Keep-Alive</div>
+              <div class="pool-setting-sub">Each active account refreshes independently at a random minute and second between <b>25–30 min</b>.</div>
             </div>
+            <span class="badge ok" id="keepaliveBadge">25–30m Random</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
+            <button type="button" class="ghost mini" id="btnKeepaliveAll" onclick="keepaliveAll()">Keep all alive now</button>
           </div>
         </div>
       </div>
-    </details>
+    </div>
 
-    <!-- Zero-account onboarding card (shown automatically when pool is empty) -->
+    <!-- Hidden-by-default Add Account Drawer -->
+    <div class="pool-drawer" id="addAccDrawer" style="display:none">
+      <div class="pool-drawer-head">
+        <strong>Add Account</strong>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button type="button" class="ghost mini" onclick="goTab('howto')">How to get cookies →</button>
+          <button type="button" class="ghost mini" onclick="togglePoolDrawer('addAccDrawer')">Close</button>
+        </div>
+      </div>
+      <div class="hint" data-i18n="add-account-hint" style="margin-bottom:10px">
+        Paste the <b>muse.ai</b> cookie string copied from your browser. Required cookie:
+        <code>hatch_sess</code> (<code>hatch_vml</code> is optional).
+        For bulk import, enter one account per line: <code>Label | cookie_string</code>.
+      </div>
+      <div class="add-acc-grid">
+        <div class="add-acc-cookie">
+          <label for="newCookie">Cookie string</label>
+          <textarea id="newCookie" rows="3" placeholder="hatch_sess=...; hatch_vml=...&#10;or bulk:&#10;acc-01 | hatch_sess=...; hatch_vml=..."></textarea>
+        </div>
+        <div class="add-acc-side">
+          <div>
+            <label for="newLabel">Account label (optional)</label>
+            <input type="text" id="newLabel" placeholder="e.g. muse-main">
+          </div>
+          <div class="add-acc-actions">
+            <button type="button" class="primary-lg" onclick="addAccount(false)">Import accounts</button>
+            <button type="button" class="ghost" onclick="document.getElementById('newCookie').value='';">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zero-account onboarding card -->
     <div class="empty-onboard" id="poolEmptyOnboard" style="display:none">
       <h3>Add your first Muse account to get started</h3>
-      <p>Import a signed-in <code>muse.ai</code> session cookie in one click using the browser extension, or paste it directly into the Add Account drawer.</p>
+      <p>Import a signed-in <code>muse.ai</code> session cookie in one click using the browser extension, or paste it directly.</p>
       <div class="empty-onboard-actions">
-        <button type="button" class="primary-lg" onclick="openAddAccDrawer()">+ Add Account</button>
+        <button type="button" class="primary-lg" onclick="togglePoolDrawer('addAccDrawer', 'newCookie')">+ Add Account</button>
         <button type="button" class="ghost" onclick="goTab('cookie')">Use Browser Extension</button>
         <button type="button" class="ghost" onclick="goTab('howto')">How To Guide</button>
       </div>
     </div>
 
     <div class="card" id="poolMainCard">
-      <div class="card-bar">
-        <div class="card-bar-left">
-          <h3 style="margin:0">
-            Accounts <span class="tag" id="poolCount">0</span>
-          </h3>
-          <span class="badge ok" id="keepaliveBadge" style="font-size:11.5px">Auto keep-alive (30m)</span>
-        </div>
-        <div class="card-bar-right">
-          <button class="ghost mini" id="btnKeepaliveAll" onclick="keepaliveAll()">Keep all alive</button>
-        </div>
-      </div>
-
-      <div class="pool-toolbar">
+      <div class="pool-toolbar" style="margin-top:0">
         <div class="subtabs" id="poolSubtabs">
           <button type="button" class="subtab active" data-view="active" onclick="setPoolView('active')">
             Active Pool <span class="tab-cnt" id="cntActive">0</span>
@@ -1448,6 +1503,7 @@ button.mini,.btnlike.mini{height:28px;padding:0 10px;font-size:12.5px}
         </div>
         <div class="pool-controls">
           <input type="search" id="poolSearch" class="pool-search" placeholder="Search email, #tag, or note..." oninput="onPoolSearch(this.value)">
+          <button type="button" class="ghost mini" id="btnToggleLiveLog" onclick="toggleLiveLog()">Logs</button>
         </div>
       </div>
 
@@ -1509,8 +1565,8 @@ button.mini,.btnlike.mini{height:28px;padding:0 10px;font-size:12.5px}
         </div>
       </div>
 
-      <!-- Collapsible Live Activity Log (collapsed by default) -->
-      <div id="liveLogBox" class="live-log-bar">
+      <!-- Hidden-by-default Live Activity Log (toggled via Logs button) -->
+      <div id="liveLogBox" class="live-log-bar" style="display:none">
         <div class="live-log-head">
           <div class="live-log-left">
             <span id="liveLogDot" class="live-log-dot"></span>
@@ -1520,10 +1576,10 @@ button.mini,.btnlike.mini{height:28px;padding:0 10px;font-size:12.5px}
           <div class="live-log-actions">
             <button type="button" class="ghost mini" onclick="refreshServerLogs()">Server Logs</button>
             <button type="button" class="ghost mini" onclick="clearLiveLog()">Clear</button>
-            <button type="button" class="ghost mini" id="btnToggleLiveLog" onclick="toggleLiveLog()">Show</button>
+            <button type="button" class="ghost mini" onclick="toggleLiveLog()">Close</button>
           </div>
         </div>
-        <div id="liveLogBody" class="live-log-body" style="display:none">
+        <div id="liveLogBody" class="live-log-body">
           <div style="color:var(--muted)">Click Test or Quota on any account to watch live steps here.</div>
         </div>
       </div>
@@ -3412,6 +3468,19 @@ Object.assign(I18N_TR, {
   "Browsers cannot auto-reload unpacked extensions. Follow these 3 quick steps to apply the update:": "Tarayıcılar paketlenmemiş eklentileri otomatik yenileyemez. Güncellemeyi uygulamak için şu 3 adımı izleyin:"
 });
 
+Object.assign(I18N_TR, {
+  "Pool Settings": "Havuz Ayarları",
+  "Manage your Muse sessions, safe quota guard, and pool health.": "Muse oturumlarını, güvenli kota korumasını ve havuz durumunu yönetin.",
+  "Safe Quota Guard": "Güvenli Kota Koruması",
+  "Safe Quota Guard disabled": "Güvenli Kota Koruması kapatıldı",
+  "Automatically move accounts to Cooldown at this weekly usage threshold to protect bonus tokens.": "Bonus tokenları korumak için haftalık kullanım bu eşiğe ulaştığında hesabı otomatik Soğumaya alır.",
+  "Auto Keep-Alive": "Otomatik Canlı Tutma",
+  "25–30m Random": "Rastgele 25–30 dk",
+  "Keep all alive now": "Şimdi tümünü canlandır",
+  "Logs": "Loglar",
+  "Save failed: ": "Kaydetme başarısız: "
+});
+
 /* ================= UI Language (EN / TR) ================= */
 const LANG_KEY = 'muse2api_lang';
 const LANG = (() => {
@@ -4340,14 +4409,47 @@ function renderPoolTable(){
   }).join('');
 }
 
-function openAddAccDrawer(){
-  const d = $('addAccDrawer');
-  if (d) {
-    d.open = true;
-    d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+function togglePoolDrawer(id, focusId){
+  const target = $(id);
+  if (!target) return;
+  const opening = target.style.display === 'none';
+  for (const other of ['poolSettingsDrawer', 'addAccDrawer']) {
+    if (other !== id && $(other)) $(other).style.display = 'none';
   }
-  const ta = $('newCookie');
-  if (ta) setTimeout(() => ta.focus(), 120);
+  target.style.display = opening ? 'block' : 'none';
+  if (opening && focusId && $(focusId)) setTimeout(() => $(focusId).focus(), 80);
+}
+
+function openAddAccDrawer(){
+  togglePoolDrawer('addAccDrawer', 'newCookie');
+}
+
+function onSafeQuotaSliderInput(val){
+  const v = Math.max(5, Math.min(100, parseInt(val, 10) || 80));
+  if ($('safeQuotaVal')) $('safeQuotaVal').textContent = v + '%';
+}
+
+function onSafeQuotaToggleChange(){
+  const on = !!$('safeQuotaToggle')?.checked;
+  if ($('safeQuotaControls')) $('safeQuotaControls').classList.toggle('is-disabled', !on);
+  saveSafeQuota();
+}
+
+async function saveSafeQuota(){
+  const enabled = $('safeQuotaToggle') ? !!$('safeQuotaToggle').checked : true;
+  const pct = Math.max(5, Math.min(100, parseInt($('safeQuotaSlider')?.value || '80', 10) || 80));
+  try{
+    const res = await api('/admin/pool-policy', {
+      method: 'PUT',
+      body: JSON.stringify({ weekly_guard_enabled: enabled, weekly_limit_pct: pct }),
+    });
+    poolPolicy = res;
+    if ($('settingsWeeklyLimit')) $('settingsWeeklyLimit').value = res.weekly_limit_pct ?? pct;
+    toast(enabled ? `${t('Safe Quota Guard')}: ${res.weekly_limit_pct}%` : t('Safe Quota Guard disabled'), 'ok');
+    loadPool();
+  }catch(e){
+    toast(t('Save failed: ') + e.message, 'bad');
+  }
 }
 
 async function loadPool(){
@@ -4356,8 +4458,13 @@ async function loadPool(){
     accounts = d.accounts || [];
     const st = d.stats || {};
     if (d.pool_policy) poolPolicy = d.pool_policy;
-    if ($('poolWeeklyLimit')) $('poolWeeklyLimit').value = poolPolicy.weekly_limit_pct ?? 80;
-    if ($('settingsWeeklyLimit')) $('settingsWeeklyLimit').value = poolPolicy.weekly_limit_pct ?? 80;
+    const guardOn = poolPolicy.weekly_guard_enabled !== false;
+    const pctVal = Math.max(5, Math.min(100, poolPolicy.weekly_limit_pct ?? 80));
+    if ($('safeQuotaToggle')) $('safeQuotaToggle').checked = guardOn;
+    if ($('safeQuotaSlider')) $('safeQuotaSlider').value = pctVal;
+    if ($('safeQuotaVal')) $('safeQuotaVal').textContent = pctVal + '%';
+    if ($('safeQuotaControls')) $('safeQuotaControls').classList.toggle('is-disabled', !guardOn);
+    if ($('settingsWeeklyLimit')) $('settingsWeeklyLimit').value = pctVal;
 
     const vipCnt = st.vip30 ?? 0;
     $('sTotal').textContent = st.active_pool ?? 0;
@@ -4616,13 +4723,11 @@ function clearLiveLog(){
 }
 
 function toggleLiveLog(){
-  const body = $('liveLogBody');
-  const tb = $('btnToggleLiveLog');
-  if (!body) return;
-  const hidden = body.style.display === 'none';
+  const box = $('liveLogBox');
+  if (!box) return;
+  const hidden = box.style.display === 'none';
   _liveLogCollapsed = !hidden;
-  body.style.display = hidden ? 'block' : 'none';
-  if (tb) tb.textContent = hidden ? t('Hide') : t('Show');
+  box.style.display = hidden ? 'block' : 'none';
 }
 
 async function refreshServerLogs(onlyNew=false){

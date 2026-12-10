@@ -2,11 +2,11 @@
     <div class="page-head">
       <div>
         <h1>Account Pool</h1>
-        <p class="page-sub">Manage your Muse sessions, quotas, and pool health.</p>
+        <p class="page-sub">Manage your Muse sessions, safe quota guard, and pool health.</p>
       </div>
       <div class="page-head-actions">
-        <button type="button" class="ghost mini" onclick="goTab('howto')">How To Guide</button>
-        <button type="button" class="mini" onclick="openAddAccDrawer()">+ Add Account</button>
+        <button type="button" class="ghost mini" id="btnTogglePoolSettings" onclick="togglePoolDrawer('poolSettingsDrawer')">Pool Settings</button>
+        <button type="button" class="mini" onclick="togglePoolDrawer('addAccDrawer', 'newCookie')">+ Add Account</button>
       </div>
     </div>
 
@@ -15,7 +15,7 @@
       <button class="ghost mini" onclick="goTab('cookie')">Import Cookies</button>
     </div>
 
-    <!-- Clean architectural single-row KPI bar -->
+    <!-- Clean single-row KPI bar -->
     <div class="kpi-strip">
       <div class="kpi-cell">
         <span class="kpi-k">Active Pool</span>
@@ -39,73 +39,94 @@
       </div>
       <span id="sDis" style="display:none">0</span>
       <span id="sMedia" style="display:none">0</span>
+      <span id="poolCount" style="display:none">0</span>
     </div>
 
-    <!-- Collapsible Add Account Drawer -->
-    <details class="add-drawer" id="addAccDrawer">
-      <summary>
-        <div class="add-drawer-left">
-          <span class="add-drawer-plus" aria-hidden="true">+</span>
-          <div>
-            <div class="add-drawer-title">Add Account</div>
-            <div class="add-drawer-sub">Paste a muse.ai session cookie (single or batch) or use the browser extension.</div>
-          </div>
-        </div>
-        <div class="add-drawer-right">
-          <span class="drawer-help-link" onclick="event.preventDefault();event.stopPropagation();goTab('howto')">How to get cookies →</span>
-          <svg class="play-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </div>
-      </summary>
-      <div class="add-drawer-body">
-        <div class="hint" data-i18n="add-account-hint">
-          Paste the <b>muse.ai</b> cookie string copied from your browser. Required cookie:
-          <code>hatch_sess</code> (<code>hatch_vml</code> is optional).
-          For bulk import, enter one account per line: <code>Label | cookie_string</code>.
-        </div>
-        <div class="add-acc-grid">
-          <div class="add-acc-cookie">
-            <label for="newCookie">Cookie string</label>
-            <textarea id="newCookie" rows="3" placeholder="hatch_sess=...; hatch_vml=...&#10;or bulk:&#10;acc-01 | hatch_sess=...; hatch_vml=..."></textarea>
-          </div>
-          <div class="add-acc-side">
+    <!-- Hidden-by-default Pool Settings Drawer (Safe Quota Guard + Randomized Keep-Alive) -->
+    <div class="pool-drawer" id="poolSettingsDrawer" style="display:none">
+      <div class="pool-drawer-head">
+        <strong>Pool Settings</strong>
+        <button type="button" class="ghost mini" onclick="togglePoolDrawer('poolSettingsDrawer')">Close</button>
+      </div>
+      <div class="pool-settings-grid">
+        <div class="pool-setting-box">
+          <div class="pool-setting-top">
             <div>
-              <label for="newLabel">Account label (optional)</label>
-              <input type="text" id="newLabel" placeholder="e.g. muse-main">
+              <div class="pool-setting-title">Safe Quota Guard</div>
+              <div class="pool-setting-sub">Automatically move accounts to Cooldown at this weekly usage threshold to protect bonus tokens.</div>
             </div>
-            <div class="add-acc-actions">
-              <button type="button" class="primary-lg" onclick="addAccount(false)">Import accounts</button>
-              <button type="button" class="ghost" onclick="document.getElementById('newCookie').value='';">Clear</button>
+            <label class="switch" title="Enable / disable Safe Quota Guard">
+              <input type="checkbox" id="safeQuotaToggle" checked onchange="onSafeQuotaToggleChange()">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="quota-slider-row" id="safeQuotaControls">
+            <input type="range" id="safeQuotaSlider" min="5" max="100" step="1" value="80" oninput="onSafeQuotaSliderInput(this.value)">
+            <span class="quota-pct-pill" id="safeQuotaVal">80%</span>
+            <button type="button" class="mini" onclick="saveSafeQuota()">Save</button>
+          </div>
+        </div>
+
+        <div class="pool-setting-box">
+          <div class="pool-setting-top">
+            <div>
+              <div class="pool-setting-title">Auto Keep-Alive</div>
+              <div class="pool-setting-sub">Each active account refreshes independently at a random minute and second between <b>25–30 min</b>.</div>
             </div>
+            <span class="badge ok" id="keepaliveBadge">25–30m Random</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
+            <button type="button" class="ghost mini" id="btnKeepaliveAll" onclick="keepaliveAll()">Keep all alive now</button>
           </div>
         </div>
       </div>
-    </details>
+    </div>
 
-    <!-- Zero-account onboarding card (shown automatically when pool is empty) -->
+    <!-- Hidden-by-default Add Account Drawer -->
+    <div class="pool-drawer" id="addAccDrawer" style="display:none">
+      <div class="pool-drawer-head">
+        <strong>Add Account</strong>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button type="button" class="ghost mini" onclick="goTab('howto')">How to get cookies →</button>
+          <button type="button" class="ghost mini" onclick="togglePoolDrawer('addAccDrawer')">Close</button>
+        </div>
+      </div>
+      <div class="hint" data-i18n="add-account-hint" style="margin-bottom:10px">
+        Paste the <b>muse.ai</b> cookie string copied from your browser. Required cookie:
+        <code>hatch_sess</code> (<code>hatch_vml</code> is optional).
+        For bulk import, enter one account per line: <code>Label | cookie_string</code>.
+      </div>
+      <div class="add-acc-grid">
+        <div class="add-acc-cookie">
+          <label for="newCookie">Cookie string</label>
+          <textarea id="newCookie" rows="3" placeholder="hatch_sess=...; hatch_vml=...&#10;or bulk:&#10;acc-01 | hatch_sess=...; hatch_vml=..."></textarea>
+        </div>
+        <div class="add-acc-side">
+          <div>
+            <label for="newLabel">Account label (optional)</label>
+            <input type="text" id="newLabel" placeholder="e.g. muse-main">
+          </div>
+          <div class="add-acc-actions">
+            <button type="button" class="primary-lg" onclick="addAccount(false)">Import accounts</button>
+            <button type="button" class="ghost" onclick="document.getElementById('newCookie').value='';">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zero-account onboarding card -->
     <div class="empty-onboard" id="poolEmptyOnboard" style="display:none">
       <h3>Add your first Muse account to get started</h3>
-      <p>Import a signed-in <code>muse.ai</code> session cookie in one click using the browser extension, or paste it directly into the Add Account drawer.</p>
+      <p>Import a signed-in <code>muse.ai</code> session cookie in one click using the browser extension, or paste it directly.</p>
       <div class="empty-onboard-actions">
-        <button type="button" class="primary-lg" onclick="openAddAccDrawer()">+ Add Account</button>
+        <button type="button" class="primary-lg" onclick="togglePoolDrawer('addAccDrawer', 'newCookie')">+ Add Account</button>
         <button type="button" class="ghost" onclick="goTab('cookie')">Use Browser Extension</button>
         <button type="button" class="ghost" onclick="goTab('howto')">How To Guide</button>
       </div>
     </div>
 
     <div class="card" id="poolMainCard">
-      <div class="card-bar">
-        <div class="card-bar-left">
-          <h3 style="margin:0">
-            Accounts <span class="tag" id="poolCount">0</span>
-          </h3>
-          <span class="badge ok" id="keepaliveBadge" style="font-size:11.5px">Auto keep-alive (30m)</span>
-        </div>
-        <div class="card-bar-right">
-          <button class="ghost mini" id="btnKeepaliveAll" onclick="keepaliveAll()">Keep all alive</button>
-        </div>
-      </div>
-
-      <div class="pool-toolbar">
+      <div class="pool-toolbar" style="margin-top:0">
         <div class="subtabs" id="poolSubtabs">
           <button type="button" class="subtab active" data-view="active" onclick="setPoolView('active')">
             Active Pool <span class="tab-cnt" id="cntActive">0</span>
@@ -119,6 +140,7 @@
         </div>
         <div class="pool-controls">
           <input type="search" id="poolSearch" class="pool-search" placeholder="Search email, #tag, or note..." oninput="onPoolSearch(this.value)">
+          <button type="button" class="ghost mini" id="btnToggleLiveLog" onclick="toggleLiveLog()">Logs</button>
         </div>
       </div>
 
@@ -180,8 +202,8 @@
         </div>
       </div>
 
-      <!-- Collapsible Live Activity Log (collapsed by default) -->
-      <div id="liveLogBox" class="live-log-bar">
+      <!-- Hidden-by-default Live Activity Log (toggled via Logs button) -->
+      <div id="liveLogBox" class="live-log-bar" style="display:none">
         <div class="live-log-head">
           <div class="live-log-left">
             <span id="liveLogDot" class="live-log-dot"></span>
@@ -191,10 +213,10 @@
           <div class="live-log-actions">
             <button type="button" class="ghost mini" onclick="refreshServerLogs()">Server Logs</button>
             <button type="button" class="ghost mini" onclick="clearLiveLog()">Clear</button>
-            <button type="button" class="ghost mini" id="btnToggleLiveLog" onclick="toggleLiveLog()">Show</button>
+            <button type="button" class="ghost mini" onclick="toggleLiveLog()">Close</button>
           </div>
         </div>
-        <div id="liveLogBody" class="live-log-body" style="display:none">
+        <div id="liveLogBody" class="live-log-body">
           <div style="color:var(--muted)">Click Test or Quota on any account to watch live steps here.</div>
         </div>
       </div>

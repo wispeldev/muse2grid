@@ -907,3 +907,37 @@ button.mini,.btnlike.mini{height:28px;padding:0 10px;font-size:12.5px}
 .ext-reload-steps li{margin-bottom:4px}
 .ext-reload-steps li:last-child{margin-bottom:0}
 .ext-reload-steps b{color:var(--text);font-weight:600}
+
+/* Decluttered Pool Settings & Add Account Drawers */
+.pool-drawer{
+  background:var(--panel);border:1px solid var(--line2);border-radius:var(--radius);
+  padding:14px 16px 16px;margin-bottom:14px;animation:fade .16s var(--ease);
+}
+.pool-drawer-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--line);
+  font-size:14px;color:var(--text);
+}
+.pool-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pool-setting-box{
+  background:var(--bg2);border:1px solid var(--line);border-radius:8px;
+  padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+}
+.pool-setting-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pool-setting-title{font-size:13.5px;font-weight:600;color:var(--text)}
+.pool-setting-sub{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.quota-slider-row{
+  display:flex;align-items:center;gap:10px;
+  transition:opacity .16s var(--ease);
+}
+.quota-slider-row.is-disabled{opacity:.45;pointer-events:none}
+.quota-slider-row input[type=range]{
+  flex:1;accent-color:var(--accent);cursor:pointer;height:6px;padding:0;border:0;background:transparent;
+}
+.quota-pct-pill{
+  min-width:46px;text-align:center;font-size:13px;font-weight:700;
+  font-family:ui-monospace,monospace;color:var(--accent);
+  background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);
+  border-radius:6px;padding:3px 7px;
+}
+@media (max-width:900px){.pool-settings-grid{grid-template-columns:1fr}}

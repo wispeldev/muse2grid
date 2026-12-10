@@ -189,7 +189,8 @@ class Store:
         default_limit = getattr(cfg, "weekly_limit_pct", 80)
         saved_policy = _read(getattr(cfg, "pool_policy_file", ""), {})
         self.pool_policy: dict = {
-            "weekly_limit_pct": max(1, min(100, int(saved_policy.get("weekly_limit_pct", default_limit)))),
+            "weekly_guard_enabled": bool(saved_policy.get("weekly_guard_enabled", True)),
+            "weekly_limit_pct": max(5, min(100, int(saved_policy.get("weekly_limit_pct", default_limit)))),
             "auto_check_every": max(1, min(200, int(saved_policy.get("auto_check_every", 10)))),
         }
 
@@ -198,10 +199,13 @@ class Store:
         return dict(self.pool_policy)
 
     def set_pool_policy(self, weekly_limit_pct: int | None = None,
-                        auto_check_every: int | None = None) -> dict:
+                        auto_check_every: int | None = None,
+                        weekly_guard_enabled: bool | None = None) -> dict:
         with _LOCK:
+            if weekly_guard_enabled is not None:
+                self.pool_policy["weekly_guard_enabled"] = bool(weekly_guard_enabled)
             if weekly_limit_pct is not None:
-                self.pool_policy["weekly_limit_pct"] = max(1, min(100, int(weekly_limit_pct)))
+                self.pool_policy["weekly_limit_pct"] = max(5, min(100, int(weekly_limit_pct)))
             if auto_check_every is not None:
                 self.pool_policy["auto_check_every"] = max(1, min(200, int(auto_check_every)))
             policy_path = getattr(self.cfg, "pool_policy_file", None)
@@ -221,21 +225,30 @@ class Store:
         if acc.get("cooldown_override") == "active":
             return False
         now_ts = int(now if now is not None else time.time())
-        limit_pct = self.pool_policy.get("weekly_limit_pct", 80)
-        q = acc.get("quota") or {}
-        pct = q.get("weekly_used_pct") if q.get("found") else None
-        if pct is not None and pct >= limit_pct:
-            return True
+        guard_on = bool(self.pool_policy.get("weekly_guard_enabled", True))
+        if guard_on:
+            limit_pct = self.pool_policy.get("weekly_limit_pct", 80)
+            q = acc.get("quota") or {}
+            pct = q.get("weekly_used_pct") if q.get("found") else None
+            if pct is not None and pct >= limit_pct:
+                return True
         cu = acc.get("cooldown_until")
-        if cu and int(cu) > now_ts:
+        if cu and int(cu) > now_ts and (guard_on or acc.get("cooldown_manual")):
             return True
         return False
 
     def _recompute_cooldowns_locked(self):
         now_ts = int(time.time())
+        guard_on = bool(self.pool_policy.get("weekly_guard_enabled", True))
         limit_pct = self.pool_policy.get("weekly_limit_pct", 80)
         for a in self.accounts:
             if self.is_account_vip(a):
+                continue
+            if not guard_on:
+                if not a.get("cooldown_manual"):
+                    a["cooldown_until"] = None
+                    a["cooldown_reason"] = ""
+                    a["cooldown_override"] = None
                 continue
             q = a.get("quota") or {}
             if not q.get("found") or q.get("weekly_used_pct") is None:
@@ -259,11 +272,12 @@ class Store:
         """Kota okumasını kaydeder; eşiğe ulaşan hesabı otomatik soğumaya alır, sıfırlananı geri döndürür."""
         with _LOCK:
             now_ts = int(time.time())
+            guard_on = bool(self.pool_policy.get("weekly_guard_enabled", True))
             limit_pct = self.pool_policy.get("weekly_limit_pct", 80)
             for a in self.accounts:
                 if a["id"] == aid:
                     a["quota"] = quota
-                    if not self.is_account_vip(a) and quota.get("found") and quota.get("weekly_used_pct") is not None:
+                    if guard_on and not self.is_account_vip(a) and quota.get("found") and quota.get("weekly_used_pct") is not None:
                         pct = quota["weekly_used_pct"]
                         if pct >= limit_pct:
                             reset_ts = parse_weekly_reset_ts(quota.get("weekly_reset"), now_ts)

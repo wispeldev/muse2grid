@@ -823,3 +823,16 @@ Object.assign(I18N_TR, {
   "Extension Downloaded": "Eklenti İndirildi",
   "Browsers cannot auto-reload unpacked extensions. Follow these 3 quick steps to apply the update:": "Tarayıcılar paketlenmemiş eklentileri otomatik yenileyemez. Güncellemeyi uygulamak için şu 3 adımı izleyin:"
 });
+
+Object.assign(I18N_TR, {
+  "Pool Settings": "Havuz Ayarları",
+  "Manage your Muse sessions, safe quota guard, and pool health.": "Muse oturumlarını, güvenli kota korumasını ve havuz durumunu yönetin.",
+  "Safe Quota Guard": "Güvenli Kota Koruması",
+  "Safe Quota Guard disabled": "Güvenli Kota Koruması kapatıldı",
+  "Automatically move accounts to Cooldown at this weekly usage threshold to protect bonus tokens.": "Bonus tokenları korumak için haftalık kullanım bu eşiğe ulaştığında hesabı otomatik Soğumaya alır.",
+  "Auto Keep-Alive": "Otomatik Canlı Tutma",
+  "25–30m Random": "Rastgele 25–30 dk",
+  "Keep all alive now": "Şimdi tümünü canlandır",
+  "Logs": "Loglar",
+  "Save failed: ": "Kaydetme başarısız: "
+});

@@ -546,14 +546,47 @@ function renderPoolTable(){
   }).join('');
 }
 
-function openAddAccDrawer(){
-  const d = $('addAccDrawer');
-  if (d) {
-    d.open = true;
-    d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+function togglePoolDrawer(id, focusId){
+  const target = $(id);
+  if (!target) return;
+  const opening = target.style.display === 'none';
+  for (const other of ['poolSettingsDrawer', 'addAccDrawer']) {
+    if (other !== id && $(other)) $(other).style.display = 'none';
   }
-  const ta = $('newCookie');
-  if (ta) setTimeout(() => ta.focus(), 120);
+  target.style.display = opening ? 'block' : 'none';
+  if (opening && focusId && $(focusId)) setTimeout(() => $(focusId).focus(), 80);
+}
+
+function openAddAccDrawer(){
+  togglePoolDrawer('addAccDrawer', 'newCookie');
+}
+
+function onSafeQuotaSliderInput(val){
+  const v = Math.max(5, Math.min(100, parseInt(val, 10) || 80));
+  if ($('safeQuotaVal')) $('safeQuotaVal').textContent = v + '%';
+}
+
+function onSafeQuotaToggleChange(){
+  const on = !!$('safeQuotaToggle')?.checked;
+  if ($('safeQuotaControls')) $('safeQuotaControls').classList.toggle('is-disabled', !on);
+  saveSafeQuota();
+}
+
+async function saveSafeQuota(){
+  const enabled = $('safeQuotaToggle') ? !!$('safeQuotaToggle').checked : true;
+  const pct = Math.max(5, Math.min(100, parseInt($('safeQuotaSlider')?.value || '80', 10) || 80));
+  try{
+    const res = await api('/admin/pool-policy', {
+      method: 'PUT',
+      body: JSON.stringify({ weekly_guard_enabled: enabled, weekly_limit_pct: pct }),
+    });
+    poolPolicy = res;
+    if ($('settingsWeeklyLimit')) $('settingsWeeklyLimit').value = res.weekly_limit_pct ?? pct;
+    toast(enabled ? `${t('Safe Quota Guard')}: ${res.weekly_limit_pct}%` : t('Safe Quota Guard disabled'), 'ok');
+    loadPool();
+  }catch(e){
+    toast(t('Save failed: ') + e.message, 'bad');
+  }
 }
 
 async function loadPool(){
@@ -562,8 +595,13 @@ async function loadPool(){
     accounts = d.accounts || [];
     const st = d.stats || {};
     if (d.pool_policy) poolPolicy = d.pool_policy;
-    if ($('poolWeeklyLimit')) $('poolWeeklyLimit').value = poolPolicy.weekly_limit_pct ?? 80;
-    if ($('settingsWeeklyLimit')) $('settingsWeeklyLimit').value = poolPolicy.weekly_limit_pct ?? 80;
+    const guardOn = poolPolicy.weekly_guard_enabled !== false;
+    const pctVal = Math.max(5, Math.min(100, poolPolicy.weekly_limit_pct ?? 80));
+    if ($('safeQuotaToggle')) $('safeQuotaToggle').checked = guardOn;
+    if ($('safeQuotaSlider')) $('safeQuotaSlider').value = pctVal;
+    if ($('safeQuotaVal')) $('safeQuotaVal').textContent = pctVal + '%';
+    if ($('safeQuotaControls')) $('safeQuotaControls').classList.toggle('is-disabled', !guardOn);
+    if ($('settingsWeeklyLimit')) $('settingsWeeklyLimit').value = pctVal;
 
     const vipCnt = st.vip30 ?? 0;
     $('sTotal').textContent = st.active_pool ?? 0;
@@ -822,13 +860,11 @@ function clearLiveLog(){
 }
 
 function toggleLiveLog(){
-  const body = $('liveLogBody');
-  const tb = $('btnToggleLiveLog');
-  if (!body) return;
-  const hidden = body.style.display === 'none';
+  const box = $('liveLogBox');
+  if (!box) return;
+  const hidden = box.style.display === 'none';
   _liveLogCollapsed = !hidden;
-  body.style.display = hidden ? 'block' : 'none';
-  if (tb) tb.textContent = hidden ? t('Hide') : t('Show');
+  box.style.display = hidden ? 'block' : 'none';
 }
 
 async function refreshServerLogs(onlyNew=false){

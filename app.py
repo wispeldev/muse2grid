@@ -16,6 +16,7 @@ import logging
 import os
 import re
 import queue
+import random
 import shutil
 import subprocess
 import threading
@@ -723,6 +724,7 @@ class AccountPatch(BaseModel):
 
 
 class PoolPolicyUpdate(BaseModel):
+    weekly_guard_enabled: bool | None = None
     weekly_limit_pct: int | None = None
     auto_check_every: int | None = None
 
@@ -2526,6 +2528,7 @@ def save_pool_policy(req: PoolPolicyUpdate, _=Depends(auth)):
     return store.set_pool_policy(
         weekly_limit_pct=req.weekly_limit_pct,
         auto_check_every=req.auto_check_every,
+        weekly_guard_enabled=req.weekly_guard_enabled,
     )
 
 @app.post("/admin/accounts/{aid}/cooldown")
@@ -3202,12 +3205,22 @@ def admin_page():
 
 # ------------------------- -------------------------
 KEEPALIVE_LOCK = asyncio.Lock()
+KEEPALIVE_NEXT_AT: dict[str, float] = {}
+KEEPALIVE_MIN_SEC = 25 * 60
+KEEPALIVE_MAX_SEC = 30 * 60
 KEEPALIVE_STATE = {
     "running": False,
     "last_run": None,
     "last_result": None,
     "next_run": None,
+    "mode": "random_25_30m",
 }
+
+
+def _next_random_keepalive_ts(base_ts: float | None = None) -> float:
+    """Schedule next keep-alive at a random minute and second within 25-30 minutes."""
+    now_f = time.time() if base_ts is None else base_ts
+    return now_f + random.uniform(KEEPALIVE_MIN_SEC, KEEPALIVE_MAX_SEC)
 
 
 def _probe_account_sync(aid: str, check_quota: bool = False) -> dict:
@@ -3305,22 +3318,29 @@ async def run_keepalive_all(force: bool = False) -> dict:
                     except Exception as exc:  # noqa: BLE001
                         log.warning("[Soğuma Kontrolü]%s kontrol hatası: %s", label, exc)
 
-                needs_run = (
-                    force
-                    or not last_ka
-                    or ((now - last_ka) > 6 * 3600 and
-                        (not exp_at or exp_at - now < 36 * 3600 or
-                         a.get("ok") is not True))
-                )
+                now_f = time.time()
+                due_at = KEEPALIVE_NEXT_AT.get(aid)
+                if due_at is None:
+                    if last_ka:
+                        # Stagger initial randomized 25-30m slot based on last keep-alive
+                        due_at = _next_random_keepalive_ts(float(last_ka))
+                    else:
+                        due_at = now_f
+                    KEEPALIVE_NEXT_AT[aid] = due_at
+
+                needs_run = bool(force or not last_ka or now_f >= due_at)
                 if not needs_run:
-                    skipped.append({"id": aid, "label": label, "reason": "Session healthy and recently kept alive"})
+                    skipped.append({"id": aid, "label": label, "next_at": int(due_at), "reason": "Scheduled in randomized 25-30m window"})
                     continue
 
-                log.info("[Keepalive] Running silent renew & VM wake for %s (%s)...", label, aid)
+                log.info("[Keepalive] Running randomized renew & VM wake for %s (%s)...", label, aid)
                 res = await asyncio.to_thread(_probe_account_sync, aid, False)
+                next_ts = _next_random_keepalive_ts()
+                KEEPALIVE_NEXT_AT[aid] = next_ts
                 results.append(res)
-                log.info("[Keepalive] Account %s result: ok=%s expires_at=%s", label, res.get("ok"), res.get("expires_at"))
-                await asyncio.sleep(0.5)
+                log.info("[Keepalive] Account %s result: ok=%s next_in=%dm%02ds",
+                         label, res.get("ok"), int((next_ts - time.time()) // 60), int((next_ts - time.time()) % 60))
+                await asyncio.sleep(random.uniform(0.4, 1.8))
 
             summary = {
                 "checked_at": now,
@@ -3330,7 +3350,8 @@ async def run_keepalive_all(force: bool = False) -> dict:
                 "skipped": skipped,
             }
             KEEPALIVE_STATE["last_result"] = summary
-            KEEPALIVE_STATE["next_run"] = now + 900
+            next_candidates = [t for t in KEEPALIVE_NEXT_AT.values() if t > time.time()]
+            KEEPALIVE_STATE["next_run"] = int(min(next_candidates)) if next_candidates else int(_next_random_keepalive_ts())
             return summary
         finally:
             KEEPALIVE_STATE["running"] = False
@@ -3363,11 +3384,13 @@ def _warmup_browser_sync():
 
 
 async def _keepalive_loop():
-    """Internal helper."""
-    log.info("[Keepalive Daemon] Started (interval: 15 min)")
+    """Per-account randomized 25-30m keep-alive scheduler (checks due accounts every 30s)."""
+    log.info("[Keepalive Daemon] Started (per-account randomized 25-30 min window)")
     await asyncio.sleep(1)
+    last_upd_check = 0.0
     try:
         await asyncio.to_thread(_check_update_sync, True)
+        last_upd_check = time.time()
     except Exception:
         pass
     try:
@@ -3375,15 +3398,17 @@ async def _keepalive_loop():
     except Exception as e:  # noqa: BLE001
         log.warning("[Warmup] Error: %s", e)
     while True:
-        try:
-            await asyncio.to_thread(_check_update_sync, True)
-        except Exception:
-            pass
+        if time.time() - last_upd_check >= 1800:
+            try:
+                await asyncio.to_thread(_check_update_sync, True)
+                last_upd_check = time.time()
+            except Exception:
+                pass
         try:
             await run_keepalive_all(force=False)
         except Exception as e:  # noqa: BLE001
             log.error("[Keepalive Daemon] Poll error: %s", e)
-        await asyncio.sleep(900)
+        await asyncio.sleep(30)
 
 
 @app.post("/admin/accounts/keepalive")
