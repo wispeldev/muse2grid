@@ -1,6 +1,26 @@
 # Muse2Grid
 
+[![Version](https://img.shields.io/badge/version-v2.0.0-6366f1?style=flat-square)](https://github.com/wispeldev/muse2grid/releases)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![Rust](https://img.shields.io/badge/Rust-Tray%20App-dea584?style=flat-square&logo=rust&logoColor=black)](tray_rs/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-OpenAI%20API-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![MCP](https://img.shields.io/badge/MCP-6x%20Parallel-10b981?style=flat-square)](https://modelcontextprotocol.io/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
+
 **Multi-account MCP Server, OpenAI-compatible Local API, and Web Console for [muse.ai](https://muse.ai/)** — built to offload heavy coding, research, file generation, image editing, and video tasks to up to **6 parallel Muse workers** from Antigravity, Cursor, or Claude Code.
+
+### Why Muse2Grid?
+- **Save IDE / Agent Tokens:** Offload bulk code generation, research, image/video creation, and file synthesis to your own Muse account pool — outputs are written directly to disk so your main agent stays lean.
+- **True 6x Parallelism & Safe Quota Guard:** Run up to 6 Muse accounts simultaneously with automatic cooldown rotation, **5%–100% Safe Quota Guard** (default 80%), and randomized **25–30 min** keep-alive.
+- **Zero-Clutter Native Control:** Includes an Obsidian-themed Web Console (English & Turkish) and a ~300 KB native **Rust** Windows system tray controller (0 MB Chrome RAM when stopped).
+
+```mermaid
+flowchart LR
+    A["AI Editor<br/>(Antigravity / Cursor / Claude Code)"] -->|"MCP (stdio) / OpenAI API"| B["Muse2Grid<br/>(6x Parallel Router)"]
+    B -->|"Safe Quota Guard &<br/>25-30m Keep-Alive"| C["Account Pool<br/>(Headless Chrome CDP)"]
+    C --> D["muse.ai<br/>(Chat · Image · Video · Files)"]
+    B -->|"Direct Disk Write +<br/>syntax_ok Metadata"| E["Your Project Folder"]
+```
 
 ![Muse2Grid Account Pool](docs/preview-pool.png)
 
@@ -63,8 +83,10 @@ Copy [mcp_config.example.json](mcp_config.example.json) into your editor's `mcp_
 ```
 *(On Windows, use `C:\\PATH\\TO\\muse2grid\\.venv\\Scripts\\python.exe`.)*
 
-**Example agent prompt:**
-> *"Use `muse_chat` with `max_parallel=4` to write these 4 modules in parallel, save each directly with `save_path`, and verify `syntax_ok`."*
+**Example natural-language prompts** *(once MCP is connected, your agent already knows all tool schemas — no technical flags needed)*:
+- *"Using Muse2Grid MCP, generate 4 minimalist product hero images in 16:9 and save them into `assets/`."*
+- *"Use Muse2Grid MCP to write the parser, validator, and unit tests in parallel directly to disk."*
+- *"Use Muse2Grid MCP to remove the background from `logo.png` and save the result as `logo_clean.png`."*
 
 ---
 
@@ -156,6 +178,10 @@ Click **Pool Settings** in **Account Pool**:
 - **Browser fails to launch:** Set `MUSE2API_CHROMIUM` in `.env` to your Chrome/Chromium/Edge path.
 - **Region / network timeouts:** Connect to a VPN or set a per-account HTTP/SOCKS5 proxy in **Account Pool → Proxy**.
 - **Extension not updating after download:** Chrome does not auto-reload unpacked extensions; open `chrome://extensions` and click **Reload (↻)**.
+
+## Disclaimer
+
+Muse2Grid is an independent, unofficial open-source project and is not affiliated with, endorsed by, or sponsored by Meta or `muse.ai`. Use responsibly in accordance with the target service's terms.
 
 ## License
 

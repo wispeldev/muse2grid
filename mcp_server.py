@@ -97,7 +97,7 @@ EXT_MIME_FALLBACK = {
 }
 
 INSTRUCTIONS = (
-    "Local muse2api MCP (multi-account free Meta Muse pool; concurrency=6, e.g. 4+2 across projects). Token & file rules:\n"
+    "Local Muse2Grid MCP (multi-account free Meta Muse pool; concurrency=6, e.g. 4+2 across projects). Token & file rules:\n"
     "1. INPUTS (never read_file just to paste into prompt — pass input_paths directly): "
     "code/text <=64KB or line slices ('path.py:120-260') inject inline fast; >64KB code/CSV/JSON and images(PNG/JPG/WEBP/GIF/HEIC/AVIF), PDF(<=9 pages), DOC/DOCX, video(MP4/MOV/WEBM/3GP <=120s) upload natively (max 10 files, <=40MB each). "
     "Unsupported for upload (.xlsx/.pptx/.zip/.blend/.sqlite or >9-page PDF): convert to CSV/text or summarize inline instead.\n"
@@ -105,7 +105,7 @@ INSTRUCTIONS = (
     "For single code/text/analysis use direct=True + save_path (3x faster, skips VM; always let Muse use ```lang fences, save_path auto-strips them and returns syntax_ok). "
     "For real deliverable files (PDF, DOCX, XLSX, PPTX, multi-file ZIP, audio) use direct=False + absolute download_dir (optional extract_zip=True); MCP saves files to disk and returns only compact metadata (path/size/syntax_ok/preview) so zero file content enters context.\n"
     "3. PARALLELISM: Up to 6 simultaneous Muse accounts (use 4 in one project if another needs 2). Call muse_chat ONCE with prompts=[{role,prompt,save_path,download_dir,extract_zip,direct,input_paths},...] and max_parallel=4..6, or muse_image ONCE with prompts=[...]. Never issue multiple wait_seconds>0 calls in one turn.\n"
-    "4. Hard host MCP timeout is 180s: wait_seconds caps at 150s (default 120s chat/task, 45s image). If running, check working/stage, schedule, then muse_task.\n"
+    "4. POLLING & TIMEOUTS: Hard host MCP timeout is 180s; wait_seconds caps at 150s (defaults: chat=150s, image=120s, task=150s). Never rapid-poll muse_task with small wait_seconds — batch jobs with save_path and let wait_seconds finish internally; only if still running, wait via schedule (60s chat/image, 120s video), then call muse_task(wait_seconds=150) once.\n"
     "5. Do NOT read_file generated images or syntax_ok=True code unless visual QA or targeted edits are needed.\n"
     "6. If retryable is false (server_offline, no_runnable_accounts, content_refused), stop and inform the user in one sentence."
 )
@@ -1337,12 +1337,12 @@ async def muse_chat(
     direct: bool = False,
     max_parallel: int = 6,
     max_return_chars: int = 1500,
-    wait_seconds: int = 120,
+    wait_seconds: int = 150,
     idle_timeout: int = 180,
     timeout: int = 600,
     ctx: Context | None = None,
 ) -> str:
-    """Run streaming text chat (wait_seconds<=150, default 120) or parallel Muse worker batch (up to 6 accounts). Supports smart input_paths (text/code <=64KB or 'file.py:10-50' inline; >64KB code, images, PDF<=9p, DOC/DOCX, video<=120s uploaded natively) and zero-copy download_dir (+extract_zip) for Muse-generated PDF/DOCX/XLSX/PPTX/ZIP/audio files."""
+    """Run streaming text chat (wait_seconds<=150, default 150) or parallel Muse worker batch (up to 6 accounts). Supports smart input_paths (text/code <=64KB or 'file.py:10-50' inline; >64KB code, images, PDF<=9p, DOC/DOCX, video<=120s uploaded natively) and zero-copy download_dir (+extract_zip) for Muse-generated PDF/DOCX/XLSX/PPTX/ZIP/audio files."""
     _prune_chat_tasks()
     if download_dir and not Path(download_dir).expanduser().is_absolute():
         return _dump({"ok": False, "code": "invalid_input", "retryable": False,
@@ -1635,11 +1635,11 @@ async def muse_image(
     aspect_ratio: str | None = None,
     reference_paths: list[str] | None = None,
     save_path: str | None = None,
-    wait_seconds: int = 45,
+    wait_seconds: int = 120,
     idempotency_key: str | None = None,
     ctx: Context | None = None,
 ) -> str:
-    """Generate/edit 1-4 images (single prompt) or up to 8 parallel images (prompts=[str or {prompt,save_path,aspect_ratio,reference_paths}]). Waits up to 150s internally; converts to real PNG/JPG when save_path requests it."""
+    """Generate/edit 1-4 images (single prompt) or up to 8 parallel images (prompts=[str or {prompt,save_path,aspect_ratio,reference_paths}]). Waits up to 150s internally (default 120s); converts to real PNG/JPG when save_path requests it."""
     if prompts:
         if len(prompts) > 8:
             return _dump({"ok": False, "code": "invalid_input", "retryable": False,
@@ -1823,10 +1823,10 @@ async def muse_task(
     task_ids: str | list[str],
     kind: str = "video",
     save_path: str | None = None,
-    wait_seconds: int = 120,
+    wait_seconds: int = 150,
     ctx: Context | None = None,
 ) -> str:
-    """Poll 1 or more Muse chat/image/video tasks internally up to 160s (safely under 180s host MCP limit; default 120s) and save completed outputs to disk."""
+    """Poll 1 or more Muse chat/image/video tasks internally up to 150s (safely under 180s host MCP limit; default 150s) and save completed outputs to disk."""
     ids = [task_ids] if isinstance(task_ids, str) else [str(x) for x in (task_ids or []) if str(x).strip()]
     if not ids:
         return _dump({"ok": False, "code": "invalid_input", "retryable": False, "error": "task_ids boş olamaz."})
