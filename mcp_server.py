@@ -104,7 +104,7 @@ INSTRUCTIONS = (
     "2. OUTPUTS (choose wisely): "
     "For single code/text/analysis use direct=True + save_path (3x faster, skips VM; always let Muse use ```lang fences, save_path auto-strips them and returns syntax_ok). "
     "For real deliverable files (PDF, DOCX, XLSX, PPTX, multi-file ZIP, audio) use direct=False + absolute download_dir (optional extract_zip=True); MCP saves files to disk and returns only compact metadata (path/size/syntax_ok/preview) so zero file content enters context.\n"
-    "3. PARALLELISM: Up to 6 simultaneous Muse accounts (use 4 in one project if another needs 2). Call muse_chat ONCE with prompts=[{role,prompt,save_path,download_dir,extract_zip,direct,input_paths},...] and max_parallel=4..6, or muse_image ONCE with prompts=[...]. Never issue multiple wait_seconds>0 calls in one turn.\n"
+    "3. PARALLELISM: Up to 6 simultaneous Muse accounts (use 4 in one project if another needs 2). Call muse_chat ONCE with prompts=[...] or prompts_file (up to 100 queued items processed at max_parallel=4..6) and save_path per item, or muse_image ONCE with prompts=[...]. Never split into tiny 4-item waves or issue multiple wait_seconds>0 calls in one turn.\n"
     "4. POLLING & TIMEOUTS: Hard host MCP timeout is 180s; wait_seconds caps at 150s (defaults: chat=150s, image=120s, task=150s). Never rapid-poll muse_task with small wait_seconds — batch jobs with save_path and let wait_seconds finish internally; only if still running, wait via schedule (60s chat/image, 120s video), then call muse_task(wait_seconds=150) once.\n"
     "5. Do NOT read_file generated images or syntax_ok=True code unless visual QA or targeted edits are needed.\n"
     "6. If retryable is false (server_offline, no_runnable_accounts, content_refused), stop and inform the user in one sentence."
@@ -1089,6 +1089,9 @@ async def _stream_chat_worker(
     """Background SSE streamer with per-chunk activity tracking (never kills active Muse chats)."""
     if sem is not None:
         async with sem:
+            _st = _CHAT_TASKS.get(task_id)
+            if _st is not None:
+                _st["last_activity_at"] = time.monotonic()
             await _stream_chat_worker(
                 task_id, messages, req_timeout, idle_timeout, runnable,
                 sem=None, attachments=attachments, download_attachments=download_attachments,
@@ -1287,19 +1290,20 @@ async def _poll_chat_tasks(
             _CHAT_TASKS.pop(tid, None)
         else:
             pending_ids.append(tid)
-            pend_item: dict[str, Any] = {
-                "task_id": tid,
-                "status": "running",
-                "chars_so_far": st.get("chars_so_far", 0),
-                "elapsed_s": int(now - st.get("started_at", now)),
-                "last_activity_s": int(now - st.get("last_activity_at", now)),
-                "working": live_working,
-            }
-            if st.get("role"):
-                pend_item["role"] = st["role"]
-            if live_stage:
-                pend_item["stage"] = live_stage
-            items.append(pend_item)
+            if len(pending_ids) <= 6:
+                pend_item: dict[str, Any] = {
+                    "task_id": tid,
+                    "status": "running",
+                    "chars_so_far": st.get("chars_so_far", 0),
+                    "elapsed_s": int(now - st.get("started_at", now)),
+                    "last_activity_s": int(now - st.get("last_activity_at", now)),
+                    "working": live_working,
+                }
+                if st.get("role"):
+                    pend_item["role"] = st["role"]
+                if live_stage:
+                    pend_item["stage"] = live_stage
+                items.append(pend_item)
 
     if len(task_ids) == 1 and completed == 1:
         return items[0]
@@ -1316,6 +1320,9 @@ async def _poll_chat_tasks(
         "failed": failed,
         "items": items,
     }
+    if len(pending_ids) > 6:
+        out["queued_hidden"] = len(pending_ids) - 6
+        out["pending_ids"] = pending_ids
     if pending_ids:
         out["next"] = (
             f"wait 60s via schedule, then call "
@@ -1364,9 +1371,9 @@ async def muse_chat(
     if not is_batch and not (prompt and prompt.strip()) and not input_paths:
         return _dump({"ok": False, "code": "invalid_input", "retryable": False,
                       "error": "prompt, input_paths, prompts veya prompts_file verilmelidir."})
-    if is_batch and len(batch_items) > 20:
+    if is_batch and len(batch_items) > 100:
         return _dump({"ok": False, "code": "invalid_input", "retryable": False,
-                      "error": f"Tek çağrıda en fazla 20 öğe desteklenir (verilen: {len(batch_items)}). 4-6'lı dilimlere bölün."})
+                      "error": f"Up to 100 items supported per call (given: {len(batch_items)}). Split into batches of <=100."})
 
     req_timeout = max(10, min(600, int(timeout or 300)))
     http_read_timeout = float(req_timeout + 60)
