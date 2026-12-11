@@ -1,5 +1,7 @@
 # Muse2Grid
 
+🌐 **English** · [Türkçe](README.tr.md) · [简体中文](README.zh-CN.md)
+
 [![Version](https://img.shields.io/badge/version-v2.0.0-6366f1?style=flat-square)](https://github.com/wispeldev/muse2grid/releases)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Rust](https://img.shields.io/badge/Rust-Tray%20App-dea584?style=flat-square&logo=rust&logoColor=black)](tray_rs/)

@@ -1,25 +1,44 @@
-/* ================= UI Language (EN / TR) ================= */
+/* ================= UI Language (EN / TR / ZH) ================= */
 const LANG_KEY = 'muse2api_lang';
 const LANG = (() => {
   try {
     const v = localStorage.getItem(LANG_KEY);
-    if (v === 'en' || v === 'tr') return v;
+    if (v === 'en' || v === 'tr' || v === 'zh') return v;
   } catch (e) {}
   return 'en';
 })();
 
 function setLang(lang) {
-  const target = (lang === 'tr') ? 'tr' : 'en';
+  const target = (lang === 'tr' || lang === 'zh') ? lang : 'en';
   try { localStorage.setItem(LANG_KEY, target); } catch (e) {}
   location.reload();
 }
 
+function _activeDict() {
+  if (LANG === 'tr' && typeof I18N_TR !== 'undefined') {
+    return {
+      dict: I18N_TR,
+      patterns: typeof I18N_TR_PATTERNS !== 'undefined' ? I18N_TR_PATTERNS : null,
+      html: typeof I18N_TR_HTML !== 'undefined' ? I18N_TR_HTML : null,
+    };
+  }
+  if (LANG === 'zh' && typeof I18N_ZH !== 'undefined') {
+    return {
+      dict: I18N_ZH,
+      patterns: typeof I18N_ZH_PATTERNS !== 'undefined' ? I18N_ZH_PATTERNS : null,
+      html: typeof I18N_ZH_HTML !== 'undefined' ? I18N_ZH_HTML : null,
+    };
+  }
+  return null;
+}
+
 function t(s) {
   if (typeof s !== 'string' || !s) return s;
-  if (LANG === 'tr' && typeof I18N_TR !== 'undefined') {
-    if (Object.prototype.hasOwnProperty.call(I18N_TR, s)) return I18N_TR[s];
-    if (typeof I18N_TR_PATTERNS !== 'undefined') {
-      for (const [re, rep] of I18N_TR_PATTERNS) {
+  const pack = _activeDict();
+  if (pack) {
+    if (Object.prototype.hasOwnProperty.call(pack.dict, s)) return pack.dict[s];
+    if (pack.patterns) {
+      for (const [re, rep] of pack.patterns) {
         if (re.test(s)) return s.replace(re, rep);
       }
     }
@@ -28,7 +47,8 @@ function t(s) {
 }
 
 function translateNode(root) {
-  if (!root || LANG !== 'tr' || typeof I18N_TR === 'undefined') return;
+  const pack = _activeDict();
+  if (!root || !pack) return;
   if (root.nodeType === 3) {
     const raw = root.nodeValue;
     if (!raw || !raw.trim()) return;
@@ -40,9 +60,10 @@ function translateNode(root) {
   if (root.nodeType !== 1) return;
   const tag = root.tagName;
   if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'PRE') return;
-  if (root.dataset && root.dataset.i18n && typeof I18N_TR_HTML !== 'undefined' && I18N_TR_HTML[root.dataset.i18n]) {
+  if (root.hasAttribute && root.hasAttribute('data-no-i18n')) return;
+  if (root.dataset && root.dataset.i18n && pack.html && pack.html[root.dataset.i18n]) {
     if (!root.dataset.i18nApplied) {
-      root.innerHTML = I18N_TR_HTML[root.dataset.i18n];
+      root.innerHTML = pack.html[root.dataset.i18n];
       root.dataset.i18nApplied = '1';
       return;
     }
@@ -58,13 +79,13 @@ function translateNode(root) {
 }
 
 function initI18n() {
-  document.documentElement.lang = LANG;
+  document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : LANG;
   const sel = document.getElementById('langSel');
   if (sel) {
     sel.value = LANG;
     sel.addEventListener('change', (e) => setLang(e.target.value));
   }
-  if (LANG === 'tr') {
+  if (_activeDict()) {
     document.title = t(document.title);
     translateNode(document.body);
     const mo = new MutationObserver((muts) => {
