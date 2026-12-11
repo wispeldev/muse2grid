@@ -836,3 +836,19 @@ Object.assign(I18N_TR, {
   "Logs": "Loglar",
   "Save failed: ": "Kaydetme başarısız: "
 });
+
+Object.assign(I18N_TR, {
+  "Get running in four clear steps — from the system tray and account pool to Playground, MCP, and one-click updates.": "Sistem tepsisinden hesap havuzuna, Playground'dan MCP'ye ve tek tık güncellemelere kadar 4 net adımda başlayın.",
+  "1) Start in Background (Low RAM):": "1) Arka Plana Başlat (Az RAM):",
+  "Starts headless Chrome silently with minimal memory use.": "Chrome'u gizli modda, en düşük RAM tüketimiyle arka planda başlatır.",
+  "2) Open Panel + Start in Background:": "2) Paneli Aç + Arka Planda Başlat:",
+  "Starts headless mode and opens this console automatically.": "Gizli modda sunucuyu başlatır ve yönetim panelini tarayıcıda otomatik açar.",
+  "3) Visible Browser Mode (High RAM):": "3) Görünür Mod (Yüksek RAM):",
+  "Shows the live Chrome window for debugging or login checks.": "Canlı istekleri izlemek veya giriş kontrolleri için tarayıcı penceresini gösterir.",
+  "4) Stop Panel and Server:": "4) Paneli ve Sunucuyu Kapat:",
+  "Stops both the server and Chrome cleanly (0 MB RAM).": "Hem sunucuyu hem Chrome'u temizce kapatır (0 MB RAM).",
+  "Add accounts & configure Pool Settings": "Hesap ekleyin ve Havuz Ayarlarını yapın",
+  "Choose output folder & test in Playground": "Çıktı klasörünü seçin ve Playground'da test edin",
+  "Connect MCP & keep updated from the sidebar": "MCP bağlayın ve sol alt menüden güncel kalın",
+  "Sidebar Updates:": "Sol Menü Güncellemeleri:"
+});
