@@ -1,0 +1,52 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in Muse2Grid
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please **never paste your `MUSE2API_KEY`, `.env`, or `hatch_sess` cookies** here.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - MCP Server (mcp_server.py)
+        - Web Console (admin.html)
+        - Backend API / Account Pool (app.py / engine.py)
+        - Windows Rust Tray (muse2grid_tray.exe)
+        - Browser Extension (extension/)
+        - Setup / Installation
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating System & Python Version
+      placeholder: "e.g. Windows 11, Python 3.12, Chrome 131"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Start Muse2Grid via ...
+        2. Run ...
+        3. See error ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs (sanitized)
+      description: Paste any relevant console or server logs (remove API keys and cookies first).
+      render: text
