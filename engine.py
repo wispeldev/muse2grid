@@ -1426,13 +1426,13 @@ class MuseEngine:
                 src = a.get("src") or ""
                 v_src = a.get("vSrc") or ""
                 if expect == "video":
-                    # tid "video" muse data-testid
-                    # ...-presentation-video <video> _ATT_JS
-                    # primary = v || img imgsrc/w/h
-                    # vSrc / hasVideo /
+                    # muse.ai renders video cards as [data-testid="hatch-chat-attachment-presentation-video"]
+                    # containing either a <video> or a clickable <img> thumbnail (e.g. "0:05" badge)
+                    # whose full MP4 loads inside the lightbox viewer upon clicking.
                     is_match = (
                         has_video
                         or bool(v_src)
+                        or ("video" in tid)
                         or src.endswith((".mp4", ".webm", ".mov"))
                     )
                 else:
@@ -1444,12 +1444,12 @@ class MuseEngine:
             if att:
                 src = att.get("src") or ""
                 v_src = att.get("vSrc") or ""
+                tid_l = (att.get("tid") or "").lower()
                 w = att.get("w", 0) or 0
                 h = att.get("h", 0) or 0
-                # src vSrc src
                 if expect == "video":
                     check_src = v_src if v_src else (
-                        src if src.endswith((".mp4", ".webm", ".mov")) else ""
+                        src if (src.endswith((".mp4", ".webm", ".mov")) or "video" in tid_l) else ""
                     )
                 else:
                     check_src = src
@@ -2280,6 +2280,128 @@ class MuseEngine:
             log.warning("Viewer showed no image larger than %sx%s; returning thumbnail", w, h)
         return best
 
+    _OPEN_VIDEO_VIEWER_JS = r"""(function(src){
+      var el = [...document.querySelectorAll('img,video')].find(function(m){return (m.currentSrc||m.src||'')===src;});
+      var box = el ? el.closest('[data-testid^="hatch-chat-attachment-presentation-"]') : null;
+      if(!box){
+        var boxes = [...document.querySelectorAll('[data-testid="hatch-chat-attachment-presentation-video"]')];
+        box = boxes.length ? boxes[boxes.length - 1] : null;
+      }
+      if(!box) return 'no-video-box';
+      var b = box.querySelector('button,[role=button]') || box.closest('button,[role=button]');
+      if(!b) return 'no-button';
+      if(b.disabled || b.getAttribute('aria-disabled')==='true') return 'disabled';
+      b.click();
+      return 'clicked';
+    })(%s)"""
+    _VIEWER_VIDEO_JS = r"""(function(){
+      var best = null;
+      document.querySelectorAll('video').forEach(function(v){
+        if(v.closest('[data-testid^="hatch-chat-attachment-presentation-"]')) return;
+        var inDlg = !!v.closest('[role=dialog],[aria-modal=true]');
+        var s = v.currentSrc || v.src || '';
+        if(!s){
+          var so = v.querySelector('source');
+          if(so) s = so.src || '';
+        }
+        if(!s) return;
+        var w = v.videoWidth || 0, h = v.videoHeight || 0;
+        var score = (inDlg ? 10000000 : 0) + (w * h);
+        if(!best || score > best.score){
+          best = {src: s, w: w, h: h, dur: Number.isFinite(v.duration) ? v.duration : 0, inDialog: inDlg, score: score};
+        }
+      });
+      return JSON.stringify(best);
+    })()"""
+    _VIEWER_OPEN_MENU_JS = r"""(function(){
+      var dlg = document.querySelector('[role=dialog],[aria-modal=true]') || document.body;
+      var btns = [...dlg.querySelectorAll('button,[role=button]')].filter(function(b){
+        var r = b.getBoundingClientRect();
+        return r.width > 12 && r.height > 12 && r.top < 140 && r.left > window.innerWidth * 0.5;
+      });
+      var more = btns.find(function(b){
+        var a = (b.getAttribute('aria-label') || b.getAttribute('title') || b.innerText || '').toLowerCase();
+        return b.getAttribute('aria-haspopup') === 'menu' || /more|option|menu|action|\.\.\.|…/.test(a);
+      });
+      if(!more && btns.length){
+        btns.sort(function(a,b){ return b.getBoundingClientRect().right - a.getBoundingClientRect().right; });
+        more = btns[0];
+      }
+      if(!more) return 'no-more-btn';
+      more.click();
+      return 'clicked-more';
+    })()"""
+    _VIEWER_CLICK_SAVE_JS = r"""(function(){
+      var items = [...document.querySelectorAll('[role=menuitem],button,a')];
+      var save = items.find(function(el){
+        var r = el.getBoundingClientRect();
+        if(r.width < 10 || r.height < 10) return false;
+        var t = (el.innerText || el.getAttribute('aria-label') || '').trim().toLowerCase();
+        return t === 'save' || t === 'download' || t.startsWith('save ') || t.startsWith('download ');
+      });
+      if(!save) return 'no-save-btn';
+      save.click();
+      return 'clicked-save';
+    })()"""
+
+    def _full_video_src(self, att: dict, timeout: float = 25.0) -> dict | None:
+        """Click a chat video thumbnail card to open the lightbox viewer and return {src, w, h, dur}."""
+        src = att.get("src") or ""
+        try:
+            opened = self.page.js(self._OPEN_VIDEO_VIEWER_JS % json.dumps(src))
+        except Exception as exc:  # noqa: BLE001
+            opened = f"error: {type(exc).__name__}"
+        if opened != "clicked":
+            log.warning("Video viewer open failed (%s)", opened)
+            return None
+        best = None
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            time.sleep(0.6)
+            try:
+                raw = self.page.js(self._VIEWER_VIDEO_JS)
+                cur = json.loads(raw) if raw else None
+            except Exception:  # noqa: BLE001
+                cur = None
+            if cur and cur.get("inDialog") and cur.get("src"):
+                best = cur
+                if (cur.get("w") or 0) > 0:
+                    return best
+        return best
+
+    def _download_from_viewer(self, timeout: int = 120) -> str | None:
+        """While the lightbox viewer is open, click the top-right '...' menu -> 'Save' and wait for file."""
+        directory = self.download_dir
+        before = set(os.listdir(directory))
+        try:
+            m = self.page.js(self._VIEWER_OPEN_MENU_JS)
+            if m != "clicked-more":
+                log.warning("Viewer '...' menu click failed: %s", m)
+                return None
+            time.sleep(0.6)
+            s = self.page.js(self._VIEWER_CLICK_SAVE_JS)
+            if s != "clicked-save":
+                log.warning("Viewer 'Save' button click failed: %s", s)
+                return None
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Viewer menu/save click error: %s", exc)
+            return None
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            time.sleep(0.5)
+            new = [f for f in set(os.listdir(directory)) - before if not f.endswith(".crdownload")]
+            if new:
+                p = os.path.join(directory, new[0])
+                sz = -1
+                for _ in range(10):
+                    cur = os.path.getsize(p)
+                    if cur > 0 and cur == sz:
+                        return p
+                    sz = cur
+                    time.sleep(0.3)
+                return p
+        return None
+
     def _close_viewer(self):
         try:
             self.page.js(self._CLOSE_VIEWER_JS)
@@ -2696,6 +2818,35 @@ class MuseEngine:
             data = mime = url = None
             selected_src = (att.get("vSrc") if expect == "video" else None) or att.get("src") or ""
             out_w, out_h = att.get("w"), att.get("h")
+            viewer_downloaded_path = None
+            if expect == "video" and not att.get("hasVideo") and not att.get("vSrc"):
+                v_full = self._full_video_src(att)
+                if v_full and v_full.get("src"):
+                    try:
+                        data, mime, url = self.extract_bytes(v_full["src"], expect="video")
+                        out_w, out_h = v_full.get("w") or out_w, v_full.get("h") or out_h
+                        log.info("Fetched video from viewer %sx%s (%d bytes)", out_w, out_h, len(data))
+                    except Exception as exc:  # noqa: BLE001
+                        data = mime = url = None
+                        log.warning("Direct video blob fetch from viewer failed (%s); trying '...' -> Save", exc)
+                if not data:
+                    viewer_downloaded_path = self._download_from_viewer()
+                self._close_viewer()
+                if viewer_downloaded_path:
+                    with open(viewer_downloaded_path, "rb") as f:
+                        digest = hashlib.sha256(f.read()).hexdigest()
+                    if digest in upload_hashes:
+                        os.remove(viewer_downloaded_path)
+                        baseline_sources |= {att.get(k) for k in ("src", "vSrc", "iSrc") if att.get(k)}
+                        time.sleep(0.1)
+                        continue
+                    ext = os.path.splitext(viewer_downloaded_path)[1].lower() or ".mp4"
+                    name = f"{uuid.uuid4().hex}{ext}"
+                    dst = os.path.join(self.cfg.media_dir, name)
+                    shutil.move(viewer_downloaded_path, dst)
+                    return {"path": dst, "filename": name, "size": os.path.getsize(dst), "ext": ext, "mime": "video/mp4",
+                            "kind": "video", "via": "viewer-save", "attachment": att.get("tid"),
+                            "w": out_w, "h": out_h}
             full = self._full_image_src(att) if expect == "image" else None
             if full:
                 try:
