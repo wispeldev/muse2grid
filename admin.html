@@ -4799,9 +4799,12 @@ function quotaBadge(a){
   if (q.extra_left) title += `\nBonus tokens: ${q.extra_left} (${q.extra_used_pct ?? '?'}% used)`;
   if (q.checked_at) title += `\nChecked: ${fmtTime(q.checked_at)}`;
   const main = pct != null ? `${plan} · ${pct}% used` : plan;
+  const resetPill = q.weekly_reset
+    ? `<span class="badge mute" style="font-size:10.5px;padding:2px 6px" title="${esc(t('Weekly reset') + ': ' + q.weekly_reset)}">↻ ${esc(q.weekly_reset)}</span>`
+    : '';
   const age = q.checked_at ? `<div class="mono" style="font-size:10px;color:var(--muted);margin-top:2px">Checked ${ago(q.checked_at)}</div>` : '';
   const sub = (q.extra_left ? `<div class="mono" style="font-size:11px;color:var(--muted);margin-top:2px">+${esc(q.extra_left)}</div>` : '') + age;
-  return `<span class="badge ${cls}" title="${esc(title)}">${esc(main)}</span>${sub}`;
+  return `<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center"><span class="badge ${cls}" title="${esc(title)}">${esc(main)}</span>${resetPill}</div>${sub}`;
 }
 
 async function queryQuota(aid, btn){
@@ -4810,7 +4813,8 @@ async function queryQuota(aid, btn){
     const q = await api(`/admin/accounts/${aid}/quota`, {method:'POST'});
     if (q.found){
       const extra = q.extra_left ? `, bonus: ${q.extra_left}` : '';
-      toast(`Quota: ${q.plan || '?'}, weekly ${q.weekly_used_pct ?? '?'}% used${extra}`, 'ok');
+      const rst = q.weekly_reset ? `, resets ${q.weekly_reset}` : '';
+      toast(`Quota: ${q.plan || '?'}, weekly ${q.weekly_used_pct ?? '?'}% used${rst}${extra}`, 'ok');
     }else{
       toast('Could not read quota from Settings panel', 'warn');
     }
