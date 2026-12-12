@@ -2923,6 +2923,8 @@ def _open_account_in_chrome(acc: dict) -> dict:
     if not cookies:
         raise ValueError("This account has no cookies yet. Import cookies first.")
     chrome_bin = (CFG.chromium or "").strip()
+    if chrome_bin and not os.path.isfile(chrome_bin):
+        chrome_bin = shutil.which(chrome_bin) or ""
     if not chrome_bin or not os.path.isfile(chrome_bin):
         raise ValueError("Chrome/Chromium executable not found. Set MUSE2API_CHROMIUM in .env.")
 
@@ -3022,7 +3024,7 @@ def _open_account_in_chrome(acc: dict) -> dict:
 
 @app.post("/admin/accounts/{aid}/open-browser")
 async def open_account_browser(aid: str, _=Depends(auth)):
-    acc = store.accounts.get(aid)
+    acc = next((a for a in store.accounts if a.get("id") == aid), None)
     if not acc:
         raise HTTPException(404, "Account not found")
     try:
