@@ -1,11 +1,11 @@
 {
-  "version": "2.0.0",
-  "updated_at": "2026-12-10",
+  "version": "2.1.0",
+  "updated_at": "2026-12-12",
   "repo": "https://github.com/wispeldev/muse2grid",
   "highlights": [
-    "2.0.0 (muse2grid by wispel): Full English codebase, 6-way parallel async MCP batch execution, zero-copy local file uploads (input_paths + line slicing), direct workspace file downloads (download_dir + safe extract_zip), auto-verify metadata, and X-Muse-No-Pace fast streaming."
+    "2.1.0: One-click 'Open in Chrome' (isolated profile + pre-loaded cookies & proxy), video thumbnail card lightbox capture + '...' -> Save fallback, 100-item MCP batch queue (150s default wait), and full EN / TR / 简体中文 support."
   ],
   "highlights_en": [
-    "2.0.0 (muse2grid by wispel): Full English codebase, 6-way parallel async MCP batch execution, zero-copy local file uploads (input_paths + line slicing), direct workspace file downloads (download_dir + safe extract_zip), auto-verify metadata, and X-Muse-No-Pace fast streaming."
+    "2.1.0: One-click 'Open in Chrome' (isolated profile + pre-loaded cookies & proxy), video thumbnail card lightbox capture + '...' -> Save fallback, 100-item MCP batch queue (150s default wait), and full EN / TR / 简体中文 support."
   ]
 }

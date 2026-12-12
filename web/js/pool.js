@@ -366,6 +366,7 @@ function renderAccDetailRow(a){
   const bonus = d.bonus_info || q.extra_left || '—';
   const note = a.note || d.source_note || '—';
   const isVip = a.tier === 'vip30';
+  const hasCk = (a.cookie_count || 0) > 0;
   const cdText = a.in_cooldown
     ? `${fmtRemaining(a.cooldown_remaining_sec)}${a.cooldown_until ? ' (' + fmtTime(a.cooldown_until) + ')' : ''}`
     : (q.weekly_reset ? `Resets on ${q.weekly_reset}` : 'Active');
@@ -410,6 +411,7 @@ function renderAccDetailRow(a){
     </div>
     <div class="acc-detail-actions">
       <div class="acc-detail-actions-left">
+        ${hasCk ? `<button type="button" class="secondary mini" onclick="openInChrome('${a.id}', this)">Open in Chrome</button>` : ''}
         ${window.LOCAL_TOOLS?.harvester ? `<button type="button" class="secondary mini" onclick="harvestSingle('${a.id}', event)">Auto-Harvest Cookies</button>` : ''}
         <button type="button" class="ghost mini" onclick="updateCookies('${a.id}')">Paste Cookies</button>
         <button type="button" class="ghost mini" onclick="openProxy('${a.id}')">Proxy</button>
@@ -537,6 +539,7 @@ function renderPoolTable(){
         ${window.LOCAL_TOOLS?.harvester ? `<button class="ghost mini act-btn" onclick="harvestSingle('${a.id}', event)" title="Auto-login & harvest cookies"><span>Harvest</span></button>` : ''}
         ${window.LOCAL_TOOLS?.manual_session ? `<button class="ghost mini act-btn" onclick="openManualOutlook('${a.id}', this)" title="Open manual Outlook + Muse browser"><span>Manuel Outlook</span></button>` : ''}
         ${(window.LOCAL_TOOLS?.manual_session && _manualState?.active && _manualState.account_id === a.id) ? `<button class="primary mini act-btn" onclick="captureManualCookies('${a.id}', this)" title="Capture Muse cookies from open manual browser"><span>Manuel Çerez</span></button>` : ''}
+        ${hasCk ? `<button class="ghost mini act-btn" onclick="openInChrome('${a.id}', this)" title="Open account in isolated Chrome"><span>Open ↗</span></button>` : ''}
         ${hasCk ? `<button class="ghost mini act-btn" onclick="testAcc('${a.id}', this)"><span>Test</span></button>` : ''}
         ${hasCk ? `<button class="ghost mini act-btn" onclick="queryQuota('${a.id}', this)"><span>Quota</span></button>` : ''}
         ${a.in_cooldown ? `<button class="secondary mini act-btn" onclick="setAccCooldown('${a.id}','release',event)"><span>Restore</span></button>` : ''}
@@ -544,6 +547,18 @@ function renderPoolTable(){
     </tr>`;
     return isExp ? (rowMain + renderAccDetailRow(a)) : rowMain;
   }).join('');
+}
+
+async function openInChrome(id, btn){
+  if (btn) { btn.disabled = true; btn.classList.add('busy'); }
+  try {
+    const r = await api('POST', '/admin/accounts/' + encodeURIComponent(id) + '/open-browser');
+    toast(t('Opened in Chrome') + ': ' + (r.label || id));
+  } catch (e) {
+    toast(t('Failed to open Chrome: ') + (e.message || e), 'bad');
+  } finally {
+    if (btn) { btn.disabled = false; btn.classList.remove('busy'); }
+  }
 }
 
 function togglePoolDrawer(id, focusId){

@@ -853,3 +853,11 @@ Object.assign(I18N_ZH, {
   "Connect MCP & keep updated from the sidebar": "连接 MCP 并通过侧边栏保持版本更新",
   "Sidebar Updates:": "侧边栏更新："
 });
+
+Object.assign(I18N_ZH, {
+  "Open ↗": "打开 ↗",
+  "Open in Chrome": "在 Chrome 中打开",
+  "Open account in isolated Chrome": "在独立 Chrome 窗口中打开该账号",
+  "Opened in Chrome": "已在 Chrome 中打开",
+  "Failed to open Chrome: ": "打开 Chrome 失败："
+});

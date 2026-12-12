@@ -2913,6 +2913,126 @@ async def manual_close(_=Depends(auth)):
     return await asyncio.to_thread(MANUAL_SESSION.close)
 
 
+def _open_account_in_chrome(acc: dict) -> dict:
+    """Launch an isolated visible Chrome window with this account's cookies pre-loaded."""
+    import socket as _sock
+    import urllib.request as _ureq
+    import websocket as _ws
+
+    cookies = acc.get("cookies") or {}
+    if not cookies:
+        raise ValueError("This account has no cookies yet. Import cookies first.")
+    chrome_bin = (CFG.chromium or "").strip()
+    if not chrome_bin or not os.path.isfile(chrome_bin):
+        raise ValueError("Chrome/Chromium executable not found. Set MUSE2API_CHROMIUM in .env.")
+
+    aid = acc["id"]
+    prof_dir = os.path.join(CFG.data_dir, "manual_profiles", aid)
+    os.makedirs(prof_dir, exist_ok=True)
+
+    with _sock.socket(_sock.AF_INET, _sock.SOCK_STREAM) as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+
+    cmd = [
+        chrome_bin,
+        f"--user-data-dir={prof_dir}",
+        f"--remote-debugging-port={port}",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--new-window",
+    ]
+    px = acc.get("proxy") or {}
+    if isinstance(px, dict) and px.get("mode") == "proxy" and px.get("server"):
+        cmd.append(f"--proxy-server={px['server']}")
+    cmd.append("about:blank")
+
+    popen_kw: dict = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    if os.name == "nt":
+        popen_kw["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    else:
+        popen_kw["start_new_session"] = True
+    subprocess.Popen(cmd, **popen_kw)
+
+    ws_url = ""
+    deadline = time.time() + 14.0
+    while time.time() < deadline:
+        time.sleep(0.35)
+        try:
+            with _ureq.urlopen(f"http://127.0.0.1:{port}/json", timeout=2) as r:
+                tabs = json.loads(r.read().decode("utf-8", "replace"))
+            for t in tabs:
+                if t.get("type") == "page" and t.get("webSocketDebuggerUrl"):
+                    ws_url = t["webSocketDebuggerUrl"]
+                    break
+            if ws_url:
+                break
+        except Exception:
+            continue
+
+    if not ws_url:
+        raise RuntimeError("Chrome launched, but could not attach CDP to inject cookies.")
+
+    conn = _ws.create_connection(ws_url, timeout=8)
+    try:
+        mid = 1
+        def _cdp(method: str, params: dict | None = None):
+            nonlocal mid
+            cid = mid
+            mid += 1
+            conn.send(json.dumps({"id": cid, "method": method, "params": params or {}}))
+            end = time.time() + 5.0
+            while time.time() < end:
+                msg = json.loads(conn.recv())
+                if msg.get("id") == cid:
+                    return msg
+            return {}
+
+        _cdp("Network.enable")
+        loaded = 0
+        for name, val in cookies.items():
+            if not name or val is None:
+                continue
+            c_params = {
+                "name": str(name),
+                "value": str(val),
+                "url": "https://muse.ai/",
+                "domain": ".muse.ai",
+                "path": "/",
+                "secure": True,
+                "httpOnly": name in ("hatch_sess", "hatch_vml"),
+            }
+            _cdp("Network.setCookie", c_params)
+            loaded += 1
+        _cdp("Page.enable")
+        _cdp("Page.navigate", {"url": "https://muse.ai/"})
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+    return {
+        "ok": True,
+        "account_id": aid,
+        "label": acc.get("label") or aid,
+        "cookies_loaded": loaded,
+    }
+
+
+@app.post("/admin/accounts/{aid}/open-browser")
+async def open_account_browser(aid: str, _=Depends(auth)):
+    acc = store.accounts.get(aid)
+    if not acc:
+        raise HTTPException(404, "Account not found")
+    try:
+        return await asyncio.to_thread(_open_account_in_chrome, acc)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(500, f"Failed to open Chrome: {exc}")
+
+
 @app.post("/admin/accounts/{aid}/relogin")
 async def relogin_account(aid: str, _=Depends(auth)):
     return await test_account(aid, _)

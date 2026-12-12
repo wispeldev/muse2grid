@@ -852,3 +852,11 @@ Object.assign(I18N_TR, {
   "Connect MCP & keep updated from the sidebar": "MCP bağlayın ve sol alt menüden güncel kalın",
   "Sidebar Updates:": "Sol Menü Güncellemeleri:"
 });
+
+Object.assign(I18N_TR, {
+  "Open ↗": "Aç ↗",
+  "Open in Chrome": "Chrome'da Aç",
+  "Open account in isolated Chrome": "Hesabı izole Chrome penceresinde aç",
+  "Opened in Chrome": "Chrome'da açıldı",
+  "Failed to open Chrome: ": "Chrome açılamadı: "
+});
