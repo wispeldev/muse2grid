@@ -552,7 +552,7 @@ function renderPoolTable(){
 async function openInChrome(id, btn){
   if (btn) { btn.disabled = true; btn.classList.add('busy'); }
   try {
-    const r = await api('POST', '/admin/accounts/' + encodeURIComponent(id) + '/open-browser');
+    const r = await api('/admin/accounts/' + encodeURIComponent(id) + '/open-browser', {method: 'POST'});
     toast(t('Opened in Chrome') + ': ' + (r.label || id));
   } catch (e) {
     toast(t('Failed to open Chrome: ') + (e.message || e), 'bad');
