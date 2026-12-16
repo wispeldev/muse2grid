@@ -4,7 +4,7 @@
  * 保留原文；其余界面文案采用自然、专业的现代简体中文开发者工具表达。 */
 const I18N_ZH = {
   // 顶部栏与标题
-  "muse2api · Account Pool Console": "muse2api · 账号池控制台",
+  "Muse2Grid · Account Pool Console": "Muse2Grid · 账号池控制台",
   "Muse web quota · Reverse-proxy API": "Muse 网页配额 · 反向代理 API",
   "Open the GitHub repository (https://github.com/wispeldev/muse2grid)": "打开 GitHub 仓库 (https://github.com/wispeldev/muse2grid)",
   "GitHub repo": "GitHub 仓库",
@@ -186,7 +186,8 @@ const I18N_ZH = {
   "● Recommended · No command line · All platforms": "● 推荐 · 无需命令行 · 全平台通用",
   "Go to Option 3 to paste & import →": "前往方式三粘贴导入 →",
   "Download and unzip the extension": "下载并解压扩展程序",
-  "⬇ Download muse2api-extension.zip": "⬇ 下载 muse2api-extension.zip",
+  "⬇ Download muse2grid-extension.zip": "⬇ 下载 muse2grid-extension.zip",
+  "Download muse2grid-extension.zip": "下载 muse2grid-extension.zip",
   "Show included files": "查看包含的文件",
   "Load the extension in your browser": "在浏览器中加载扩展程序",
   "Using Chrome as an example (Edge / Brave / 360 and other Chromium-based browsers are similar):": "以 Chrome 为例（Edge / Brave / 360 等 Chromium 内核浏览器操作类似）：",
@@ -421,7 +422,7 @@ const I18N_ZH = {
   "The browser could not connect through the account proxy; check the node or credentials. Direct fallback was not used": "浏览器无法通过账号 Proxy 建立连接，请检查节点或凭据（未回退至直连）",
 
   // 更新与版本弹窗
-  "A new muse2api version has been released in the official repository!": "官方仓库发布了新版 muse2api！",
+  "A new Muse2Grid version has been released in the official repository!": "官方仓库发布了新版 Muse2Grid！",
   "New version": "发现新版本",
   "The official repository has new features or performance improvements. Click the button on the right to upgrade online in one step (your local .env keys and Account Pool data are kept).": "官方仓库包含新功能或性能优化。点击右侧按钮即可一键在线升级（本地 .env 密钥与账号池数据将自动保留）。",
   "Official repository version check & online hot upgrade": "官方仓库版本检查与在线热更新",
@@ -580,7 +581,7 @@ const I18N_ZH = {
 const I18N_ZH_HTML = {
   "extension-upgrade-notice": "<b>提示：</b>当前已安装最新版 <code>1.0.3</code> 浏览器扩展。后续有新版本发布时，可在 <code>chrome://extensions</code> 页面点击刷新更新。",
   "repo-status-desc": "正在将本地版本与 GitHub 最新版本进行比对…（更新会自动保留 <code>.env</code> 密钥与 <code>data/</code> 账号池数据）",
-  "auth-banner": "<b>请先输入 API Key 以加载数据</b><br><span style=\"color:var(--muted)\">该密钥用于访问你的本地 <code>muse2api</code> 服务（<b>并非</b> Muse 账号密码），格式以 <code>m2a_</code> 开头。请粘贴至右上角输入框并点击「保存」。</span>",
+  "auth-banner": "<b>请先输入 API Key 以加载数据</b><br><span style=\"color:var(--muted)\">该密钥用于访问你的本地 <code>Muse2Grid</code> 服务（<b>并非</b> Muse 账号密码），格式以 <code>m2a_</code> 开头。请粘贴至右上角输入框并点击「保存」。</span>",
   "model-names-hint": "可用模型名称：<code>muse-spark</code>（对话/编程）、<code>muse-image</code>（图像）、<code>muse-video</code>（视频）。完整代码示例请查看「集成文档」标签页。",
   "add-account-hint": "将从浏览器复制的 <b>muse.ai</b> Cookie 字符串粘贴至此（必需项：<code>hatch_sess</code>）。如需批量导入，每行按 <code>备注 | cookie</code> 格式填写。",
   "keepalive-hint": "系统会在后台自动保活会话，并在账号间公平轮询分配请求。点击「测试」可通过真实浏览器验证会话是否有效。",

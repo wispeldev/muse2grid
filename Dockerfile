@@ -34,7 +34,7 @@ COPY deploy/ ./deploy/
 COPY extension/ ./extension/
 COPY tools/ ./tools/
 
-RUN mkdir -p /app/data/media /app/data/downloads /root/muse2api-profiles
+RUN mkdir -p /app/data/media /app/data/downloads /root/muse2grid-profiles
 
 VOLUME ["/app/data"]
 

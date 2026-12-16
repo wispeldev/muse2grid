@@ -29,7 +29,7 @@ import unicodedata
 from cdp import CDP, http_json
 from proxy import HTTPProxyRelay, request_proxy_context
 
-log = logging.getLogger("muse2api")
+log = logging.getLogger("muse2grid")
 
 ATT_SEL = '[data-testid^="hatch-chat-attachment-presentation-"]'
 # muse.ai maxFilesPerUpload=10 / maxFileSize=40 MiB /
@@ -2684,7 +2684,7 @@ class MuseEngine:
         self._clear_attachments()
         # Snap Chromium cannot read the host's /tmp; profile_dir is shared with it.
         os.makedirs(self.cfg.profile_dir, exist_ok=True)
-        upload_dir = tempfile.mkdtemp(prefix="muse2api-refs-", dir=self.cfg.profile_dir)
+        upload_dir = tempfile.mkdtemp(prefix="muse2grid-refs-", dir=self.cfg.profile_dir)
         hashes = set()
         file_paths = []
         used_names: set[str] = set()

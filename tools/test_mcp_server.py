@@ -1,4 +1,4 @@
-"""End-to-end verification suite for muse2api MCP server over real Stdio transport."""
+"""End-to-end verification suite for Muse2Grid MCP server over real Stdio transport."""
 from __future__ import annotations
 
 import asyncio

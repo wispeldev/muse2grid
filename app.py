@@ -43,7 +43,7 @@ from thumbnails import (VIDEO_FORMATS, ThumbnailUnavailable, clear_thumbnail,
                         source_version, video_thumbnail)
 
 import sys
-log = logging.getLogger("muse2api")
+log = logging.getLogger("muse2grid")
 
 # Muse media-backend outages ("503") are retried; see _run_generation_locked.
 BUSY_RETRIES = max(0, int(os.environ.get("MUSE2API_BUSY_RETRIES", "3")))
@@ -3193,13 +3193,13 @@ def extension_zip():
             for name in sorted(names):
                 p = os.path.join(root, name)
                 relative_path = os.path.relpath(p, src).replace(os.sep, "/")
-                z.write(p, f"muse2api-extension/{relative_path}")
+                z.write(p, f"muse2grid-extension/{relative_path}")
     buf.seek(0)
     return Response(
         content=buf.getvalue(),
         media_type="application/zip",
         headers={"Content-Disposition":
-                 'attachment; filename="muse2api-extension.zip"',
+                 'attachment; filename="muse2grid-extension.zip"',
                  "Cache-Control": "no-store"})
 
 
@@ -3654,7 +3654,7 @@ def _check_update_sync(force: bool = False, _auto_upgrade: bool = False) -> dict
         local_dirty = changed.returncode == 0 and bool(changed.stdout.strip())
     remote_version, remote_sha, remote_commit, remote_msg, remote_time = "", "", "", "", ""
     commits, highlights, highlights_en, errors = [], [], [], []
-    headers = {"Accept": "application/vnd.github+json", "User-Agent": "muse2api-updater"}
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "muse2grid-updater"}
     token = _read_env_key("GITHUB_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"

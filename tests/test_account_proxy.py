@@ -332,7 +332,7 @@ def ui_checks(engine):
             assert page.js("$('proxyDialog').open && $('proxyDialog').getBoundingClientRect().width <= innerWidth-30")
         # Screenshot contains fixture fields only, never real account credentials.
         screenshot = page.send("Page.captureScreenshot", {"format": "png"})
-        Path("/tmp/muse2api-proxy-dialog.png").write_bytes(base64.b64decode(screenshot["result"]["data"]))
+        Path("/tmp/muse2grid-proxy-dialog.png").write_bytes(base64.b64decode(screenshot["result"]["data"]))
         page.js("$('proxyMode').value='proxy';updateProxyMode();$('proxyServer').value='http://proxy.example:8080';$('proxyUsername').value='user';"
                 "$('proxyPassword').value='ui-secret-marker';$('proxySave').click()")
         wait("!$('proxyDialog').open && accounts.find(a=>a.id===testId)?.proxy?.has_password")

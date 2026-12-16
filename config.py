@@ -72,6 +72,14 @@ def _detect_chromium() -> str:
     return configured or "chromium"
 
 
+def _default_profile_root() -> str:
+    home = os.path.expanduser("~")
+    legacy = os.path.join(home, "muse2api-profiles")
+    if os.path.isdir(legacy):
+        return legacy
+    return os.path.join(home, "muse2grid-profiles")
+
+
 @dataclass
 class Config:
     base_dir: str = field(default_factory=lambda: _env("MUSE2API_HOME", _DEFAULT_BASE_DIR))
@@ -92,9 +100,7 @@ class Config:
     # ~/snap/chromium/common/chromium
     # $HOME snap home
     profile_root: str = field(
-        default_factory=lambda: _env("MUSE2API_PROFILE_ROOT",
-                                     os.path.join(os.path.expanduser("~"),
-                                                  "muse2api-profiles")))
+        default_factory=lambda: _env("MUSE2API_PROFILE_ROOT", _default_profile_root()))
 
     
     api_key: str = field(default_factory=lambda: _env("MUSE2API_KEY", ""))

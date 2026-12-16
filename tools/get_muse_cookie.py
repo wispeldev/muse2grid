@@ -286,9 +286,9 @@ def fmt_ts(ts: int) -> str:
 def main() -> int:
     init_console()
     ap = argparse.ArgumentParser(
-        description="  muse.ai   cookie   muse2api  ")
+        description="  muse.ai   cookie   Muse2Grid  ")
     ap.add_argument("--base", default=os.environ.get("MUSE2API_BASE", ""),
-                    help="muse2api   http://your-server-ip:18610")
+                    help="Muse2Grid   http://your-server-ip:18610")
     ap.add_argument("--key", default=os.environ.get("MUSE2API_KEY", ""),
                     help="API Key m2a_  ")
     ap.add_argument("--label", default="", help="  acc-01")
@@ -302,7 +302,7 @@ def main() -> int:
     args = ap.parse_args()
 
     say("=" * 66)
-    say("  muse2api Cookie  ")
+    say("  Muse2Grid Cookie  ")
     say("=" * 66)
     say()
 
@@ -310,7 +310,7 @@ def main() -> int:
         say("✗  ")
         say("    python get_muse_cookie.py --base https://  --key m2a_xxx")
         say()
-        say("    muse2api  ")
+        say("    Muse2Grid  ")
         return 2
     if not args.label:
         args.label = "muse-" + time.strftime("%m%d-%H%M")
@@ -322,7 +322,7 @@ def main() -> int:
         return 3
     say(f" {chrome}")
 
-    profile = os.path.join(tempfile.gettempdir(), "muse2api-cookie-profile")
+    profile = os.path.join(tempfile.gettempdir(), "muse2grid-cookie-profile")
     shutil.rmtree(profile, ignore_errors=True)
     os.makedirs(profile, exist_ok=True)
 
@@ -400,7 +400,7 @@ def main() -> int:
                 f"{fmt_ts(c.get('expires', -1))}")
         say()
 
-        say("  muse2api…")
+        say("  Muse2Grid…")
         try:
             r = upload(args.base, args.key, args.label, got)
         except RuntimeError as exc:

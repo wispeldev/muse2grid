@@ -3,7 +3,7 @@
  * orijinal haliyle korunur; tüm kullanıcı arayüzü metinleri işlevine göre doğal Türkçedir. */
 const I18N_TR = {
   // Üst Bar & Başlıklar
-  "muse2api · Account Pool Console": "muse2api · Hesap Havuzu Paneli",
+  "Muse2Grid · Account Pool Console": "Muse2Grid · Hesap Havuzu Paneli",
   "Muse web quota · Reverse-proxy API": "Muse Çoklu Hesap · Yerel API Köprüsü",
   "Open the GitHub repository (https://github.com/wispeldev/muse2grid)": "GitHub deposunu aç (https://github.com/wispeldev/muse2grid)",
   "GitHub repo": "GitHub Deposu",
@@ -185,7 +185,8 @@ const I18N_TR = {
   "● Recommended · No command line · All platforms": "● Önerilen · Komut Satırı Yok · Tüm Platformlar",
   "Go to Option 3 to paste & import →": "Yapıştırıp içe aktarmak için Seçenek 3'e git →",
   "Download and unzip the extension": "Eklentiyi indir ve klasöre çıkar",
-  "⬇ Download muse2api-extension.zip": "⬇ muse2api-extension.zip İndir",
+  "⬇ Download muse2grid-extension.zip": "⬇ muse2grid-extension.zip İndir",
+  "Download muse2grid-extension.zip": "muse2grid-extension.zip İndir",
   "Show included files": "İçindeki dosyaları göster",
   "Load the extension in your browser": "Eklentiyi tarayıcına yükle",
   "Using Chrome as an example (Edge / Brave / 360 and other Chromium-based browsers are similar):": "Chrome örneği (Edge, Brave ve diğer Chromium tarayıcılarda aynıdır):",
@@ -420,7 +421,7 @@ const I18N_TR = {
   "The browser could not connect through the account proxy; check the node or credentials. Direct fallback was not used": "Tarayıcı Proxy üzerinden bağlanamadı; doğrudan bağlantıya düşülmedi",
 
   // Güncelleme & Sürüm Modalı
-  "A new muse2api version has been released in the official repository!": "Resmi depoda yeni bir muse2api sürümü yayınlandı!",
+  "A new Muse2Grid version has been released in the official repository!": "Resmi depoda yeni bir Muse2Grid sürümü yayınlandı!",
   "New version": "Yeni Sürüm",
   "The official repository has new features or performance improvements. Click the button on the right to upgrade online in one step (your local .env keys and Account Pool data are kept).": "Resmi depoda yeni özellikler veya iyileştirmeler var. Sağdaki butonla tek tıkla güncelleyebilirsin (.env ve hesap havuzun korunur).",
   "Official repository version check & online hot upgrade": "Resmi Depo Sürüm Kontrolü ve Çevrimiçi Güncelleme",
@@ -579,7 +580,7 @@ const I18N_TR = {
 const I18N_TR_HTML = {
   "extension-upgrade-notice": "<b>Bilgi:</b> Tarayıcı eklentisi <code>1.0.3</code> sürümü güncel olarak kurulu. Yeni bir güncelleme çıktığında <code>chrome://extensions</code> üzerinden Yenile'ye basabilirsin.",
   "repo-status-desc": "Yerel sürümün GitHub'daki son sürümle karşılaştırılıyor… (güncellemeler <code>.env</code> anahtarlarını ve <code>data/</code> hesap havuzunu korur)",
-  "auth-banner": "<b>Verileri yüklemek için önce API Key'ini gir</b><br><span style=\"color:var(--muted)\">Bu anahtar, yerel <code>muse2api</code> sunucuna erişim şifrendir (Muse hesap şifren <b>değildir</b>). <code>m2a_</code> ile başlar. Sağ üst kutuya yapıştırıp Kaydet'e bas.</span>",
+  "auth-banner": "<b>Verileri yüklemek için önce API Key'ini gir</b><br><span style=\"color:var(--muted)\">Bu anahtar, yerel <code>Muse2Grid</code> sunucuna erişim şifrendir (Muse hesap şifren <b>değildir</b>). <code>m2a_</code> ile başlar. Sağ üst kutuya yapıştırıp Kaydet'e bas.</span>",
   "model-names-hint": "Model adları: <code>muse-spark</code> (sohbet/kod), <code>muse-image</code> (görsel), <code>muse-video</code> (video). Detaylı kod örnekleri için «Entegrasyon Rehberi» sekmesine bak.",
   "add-account-hint": "Tarayıcıdan kopyaladığın <b>muse.ai</b> Cookie metnini buraya yapıştırabilirsin (gerekli: <code>hatch_sess</code>). Toplu ekleme için her satıra <code>etiket | cookie</code> yaz.",
   "keepalive-hint": "Sistem arka planda oturumları otomatik canlı tutar ve hesaplar arasında adil rotasyon yapar. «Test Et» gerçek tarayıcıyla oturumu doğrular.",

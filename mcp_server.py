@@ -1,4 +1,4 @@
-"""Antigravity MCP server for local muse2api multi-account pool.
+"""Antigravity MCP server for local Muse2Grid multi-account pool.
 
 Stdio JSON-RPC transport (FastMCP v1). All diagnostics go to stderr only.
 """
@@ -965,7 +965,7 @@ async def muse_status(
     media_kind: str | None = None,
     include_tasks: bool = False,
 ) -> str:
-    """Return compact muse2api pool counts (runnable, cooldown, vip, concurrency). Optionally list recent media or tasks."""
+    """Return compact Muse2Grid pool counts (runnable, cooldown, vip, concurrency). Optionally list recent media or tasks."""
     async with _make_client(read_timeout=15.0) as client:
         summary, err = await _get_pool_summary(client)
         if err:
