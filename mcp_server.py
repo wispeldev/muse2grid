@@ -1791,7 +1791,7 @@ async def muse_video(
     wait_seconds: int = 0,
     ctx: Context | None = None,
 ) -> str:
-    """Generate video with native audio via Muse (duration 5/6/8/10s; aspect_ratio 16:9 or 9:16). Async by default (wait_seconds=0) to avoid timeouts."""
+    """Generate video with native audio via Muse (duration in seconds, up to 30s per clip; multi-clip prompts supported; aspect_ratio 16:9 or 9:16). Async by default (wait_seconds=0) to avoid timeouts."""
     if not (prompt and prompt.strip()):
         return _dump({"ok": False, "code": "invalid_input", "retryable": False, "error": "prompt boş olamaz."})
     if aspect_ratio and aspect_ratio.strip() not in ("16:9", "9:16"):
