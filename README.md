@@ -2,7 +2,7 @@
 
 🌐 **English** · [Türkçe](README.tr.md) · [简体中文](README.zh-CN.md)
 
-[![Version](https://img.shields.io/badge/version-v2.0.0-6366f1?style=flat-square)](https://github.com/wispeldev/muse2grid/releases)
+[![Version](https://img.shields.io/badge/version-v2.2.0-6366f1?style=flat-square)](https://github.com/wispeldev/muse2grid/releases)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Rust](https://img.shields.io/badge/Rust-Tray%20App-dea584?style=flat-square&logo=rust&logoColor=black)](tray_rs/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-OpenAI%20API-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -89,6 +89,22 @@ Copy [mcp_config.example.json](mcp_config.example.json) into your editor's `mcp_
 - *"Using Muse2Grid MCP, generate 4 minimalist product hero images in 16:9 and save them into `assets/`."*
 - *"Use Muse2Grid MCP to write the parser, validator, and unit tests in parallel directly to disk."*
 - *"Use Muse2Grid MCP to remove the background from `logo.png` and save the result as `logo_clean.png`."*
+
+---
+
+## PC Bridge — Two-Way Remote Muse Connector
+
+Muse2Grid works **both ways**:
+- **Outbound (Local Agents → Muse Pool):** Your local IDE/agent (Antigravity, Cursor, Claude Code) offloads heavy tasks to up to 6 parallel Muse workers.
+- **Inbound (Remote / Mobile Muse → Local PC):** Connect `muse.ai` (on web or mobile) back to your local PC over a Streamable HTTP MCP endpoint (`/mcp/bridge`, isolated `m2g_br_...` Bearer tokens) to inspect files, propose edits, run commands, or queue tasks for your local coding agent — even away from your desk.
+
+### Key Security & Workflow Controls
+- **1-Click Cloudflare Quick Tunnel:** Install and toggle a temporary `*.trycloudflare.com` HTTPS tunnel directly from the Web Console (**PC Bridge** tab) — no port forwarding or static IP required.
+- **Strict Folder & Secret Sandbox:** Explicitly allow-listed directories only (`allowed_dirs`); path traversal (`../`) and sensitive files (`.env`, `accounts.json`, `pc_bridge.json`, `bridge_handoffs.json`, SSH keys, `.pem`/`.key`, `*cookie*`) are hard-blocked at the engine level.
+- **Live Approval & Mobile PIN `/approval` Page:** Sensitive tools (`write_file`, `run_command`, `dispatch_agent_task`) pause for real-time operator approval (with optional timed grants for file/command bursts). Enable the standalone PIN-protected mobile `/approval` page (`404` when disabled or no PIN set) to approve or reject from your phone.
+- **L1 Emergency Kill Switch:** One click (in the Web Console or mobile `/approval` page) immediately stops the Cloudflare tunnel, disables PC Bridge, clears active grants/sessions, and rejects all pending requests.
+- **Agent Task Inbox (`dispatch_agent_task` / `get_agent_task`):** Queue structured tasks from remote Muse straight into `data/bridge_tasks.json` for your local agent (e.g. Antigravity / Cursor) to pick up and report back results & diff summaries.
+- **Cross-Account Session Handoff (`save_handoff` / `load_handoff`):** Save structured progress snapshots (`project_key`, `summary`, `next_steps`, `active_files`) in internal bridge metadata (`data/bridge_handoffs.json`) without interactive prompts, so a fresh Muse account can instantly resume work when the previous account hits its quota.
 
 ---
 

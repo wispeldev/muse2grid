@@ -2,6 +2,20 @@
 
 All notable changes to **Muse2Grid** are documented in this file.
 
+## [2.2.0] - 2026-12-17
+
+### Added
+- **PC Bridge — Two-Way Remote Muse Connector (`pc_bridge.py`):** Streamable HTTP MCP server at `/mcp/bridge` (strictly isolated `m2g_br_...` Bearer tokens) allowing remote/mobile `muse.ai` sessions to connect back to your local PC across 9 MCP tools (`list_allowed_dirs`, `list_files`, `read_file`, `write_file`, `run_command`, `dispatch_agent_task`, `get_agent_task`, `save_handoff`, `load_handoff`).
+- **1-Click Cloudflare Quick Tunnel:** Download, start, and stop a `*.trycloudflare.com` HTTPS tunnel directly from the Web Console with zero port-forwarding required.
+- **Strict Folder & Secret Sandbox:** Allow-listed directories (`allowed_dirs`) with path-traversal protection and engine-level hard-blocking of `.env`, `accounts.json`, `pc_bridge.json`, `bridge_handoffs.json`, SSH keys, `.pem`/`.key`, and `*cookie*` files.
+- **Live Approval Queue & Mobile PIN `/approval` Page:** Real-time operator approval for `write_file`, `run_command`, and `dispatch_agent_task` (plus optional timed grants), alongside an optional PIN-protected standalone mobile `/approval` page (`404` when disabled or unconfigured).
+- **L1 Emergency Kill Switch (`POST /admin/bridge/kill` & `/approval/api/kill`):** Instantly stops the Cloudflare tunnel, disables PC Bridge, clears active grants/sessions, and rejects all pending approvals.
+- **Agent Task Inbox & Audit Log:** Structured remote-to-local task inbox (`data/bridge_tasks.json`) and append-only audit trail (`data/bridge_audit.jsonl`).
+- **Cross-Account Session Handoff (`save_handoff` / `load_handoff` + `/admin/bridge/handoffs`):** Persist structured project snapshots (`summary`, `next_steps`, `active_files`) in `data/bridge_handoffs.json` so a fresh Muse account can immediately resume work when the previous account hits its quota.
+- **Full EN / TR / 简体中文 PC Bridge UI & Docs:** Complete Web Console PC Bridge tab and trilingual README sections (`README.md`, `README.tr.md`, `README.zh-CN.md`).
+
+---
+
 ## [2.1.0] - 2026-12-12
 
 ### Added

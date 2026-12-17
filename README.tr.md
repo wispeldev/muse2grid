@@ -2,7 +2,7 @@
 
 🌐 [English](README.md) · **Türkçe** · [简体中文](README.zh-CN.md)
 
-[![Version](https://img.shields.io/badge/version-v2.0.0-6366f1?style=flat-square)](https://github.com/wispeldev/muse2grid/releases)
+[![Version](https://img.shields.io/badge/version-v2.2.0-6366f1?style=flat-square)](https://github.com/wispeldev/muse2grid/releases)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Rust](https://img.shields.io/badge/Rust-Tray%20App-dea584?style=flat-square&logo=rust&logoColor=black)](tray_rs/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-OpenAI%20API-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -89,6 +89,22 @@ Gerçek Windows 11 yerel makinede ölçüldü (gizli Chrome, 8 hesaplık havuz, 
 - *"Muse2Grid MCP kullanarak 16:9 boyutunda 4 minimalist ürün görseli üret ve `assets/` klasörüne kaydet."*
 - *"Muse2Grid MCP ile parser, validator ve birim testlerini paralel olarak doğrudan diske yaz."*
 - *"Muse2Grid MCP ile `logo.png` görselinin arka planını sil ve `logo_clean.png` olarak kaydet."*
+
+---
+
+## PC Bridge — Çift Yönlü Uzak Muse Bağlayıcısı
+
+Muse2Grid artık **çift yönlü** çalışır:
+- **Giden Yön (Yerel Ajanlar → Muse Havuzu):** Antigravity, Cursor veya Claude Code'daki ağır işleri 6 paralel Muse işçisine devreder.
+- **Gelen Yön (Uzak / Mobil Muse → Yerel PC):** Web veya telefondaki `muse.ai` oturumunu Streamable HTTP MCP uç noktası (`/mcp/bridge`, izole `m2g_br_...` Bearer token) üzerinden kendi bilgisayarına bağlar — masandan uzaktayken bile dosya okuyabilir, değişiklik önerebilir, komut çalıştırabilir veya yerel ajanına görev gönderebilirsin.
+
+### Güvenlik & İş Akışı Özellikleri
+- **Tek Tık Cloudflare Quick Tunnel:** Web Paneli (**PC Bridge** sekmesi) üzerinden port açmadan veya sabit IP gerekmeden anında geçici `*.trycloudflare.com` HTTPS tüneli kur ve başlat/durdur.
+- **Katı Klasör & Gizli Dosya Koruması (Sandbox):** Yalnızca izin verilen klasörlere (`allowed_dirs`) erişim; üst dizin kaçışı (`../`) ve hassas dosyalar (`.env`, `accounts.json`, `pc_bridge.json`, `bridge_handoffs.json`, SSH anahtarları, `.pem`/`.key`, `*cookie*`) çekirdek seviyesinde kalıcı olarak engellenir.
+- **Canlı Onay & Mobil PIN'li `/approval` Sayfası:** Hassas araçlar (`write_file`, `run_command`, `dispatch_agent_task`) gerçek zamanlı operatör onayı bekler (isteğe bağlı süreli onay ile). PIN korumalı bağımsız mobil `/approval` sayfasını açarak (kapalıyken veya PIN yokken `404` döner) telefonundan anında onay/red verebilirsin.
+- **L1 Acil Durdurma Anahtarı (Kill Switch):** Web Paneli veya mobil `/approval` sayfasından tek tıkla Cloudflare tünelini kapatır, PC Bridge'i devre dışı bırakır, süreli izinleri/oturumları sıfırlar ve bekleyen tüm istekleri reddeder.
+- **Ajan Görev Gelen Kutusu (`dispatch_agent_task` / `get_agent_task`):** Uzak Muse oturumundan yerel kodlama ajanına (Antigravity / Cursor vb.) yapılandırılmış görevler gönder (`data/bridge_tasks.json`) ve sonuç/diff özetlerini uzaktan takip et.
+- **Hesaplar Arası Oturum Devri (`save_handoff` / `load_handoff`):** Mevcut Muse hesabı kotasına takıldığında, etkileşimli onay gerektirmeyen dahili köprü kaydıyla (`data/bridge_handoffs.json`) proje özeti, sonraki adımlar ve aktif dosyaları (`project_key`, `summary`, `next_steps`, `active_files`) kaydedip yeni bir Muse hesabıyla kaldığın yerden anında devam et.
 
 ---
 

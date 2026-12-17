@@ -2,7 +2,7 @@
 
 🌐 [English](README.md) · [Türkçe](README.tr.md) · **简体中文**
 
-[![Version](https://img.shields.io/badge/version-v2.0.0-6366f1?style=flat-square)](https://github.com/wispeldev/muse2grid/releases)
+[![Version](https://img.shields.io/badge/version-v2.2.0-6366f1?style=flat-square)](https://github.com/wispeldev/muse2grid/releases)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Rust](https://img.shields.io/badge/Rust-Tray%20App-dea584?style=flat-square&logo=rust&logoColor=black)](tray_rs/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-OpenAI%20API-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -89,6 +89,22 @@ Muse2Grid 内置专为**并发执行与省 Token** 设计的 Python MCP 服务�
 - *“使用 Muse2Grid MCP 并发生成 4 张 16:9 极简产品主图，并保存到 `assets/` 目录。”*
 - *“使用 Muse2Grid MCP 并发编写 parser、validator 和单元测试文件，直接写入磁盘。”*
 - *“使用 Muse2Grid MCP 去除 `logo.png` 的背景，并保存为 `logo_clean.png`。”*
+
+---
+
+## PC Bridge — 双向远程 Muse 连接器
+
+Muse2Grid 现已支持**双向工作流**：
+- **出站（本地 Agent → Muse 账号池）：** 将 Antigravity、Cursor、Claude Code 中的繁重任务分发给最多 6 个并发 Muse 节点。
+- **入站（远程 / 移动端 Muse → 本地电脑）：** 通过 Streamable HTTP MCP 端点（`/mcp/bridge`，独立 `m2g_br_...` Bearer 令牌）将网页端或手机端的 `muse.ai` 反向连接到你的本地电脑 —— 即使不在电脑前，也能查看文件、发起修改、执行命令或向本地 Agent 派发任务。
+
+### 核心安全与协作机制
+- **一键 Cloudflare Quick Tunnel：** 在 Web 控制台（**PC Bridge** 标签页）一键安装并启停临时 `*.trycloudflare.com` HTTPS 隧道，无需端口映射或公网 IP。
+- **严格目录与敏感文件沙箱：** 仅允许访问白名单目录（`allowed_dirs`）；底层硬拦截路径穿越（`../`）及敏感文件（`.env`、`accounts.json`、`pc_bridge.json`、`bridge_handoffs.json`、SSH 密钥、`.pem`/`.key`、`*cookie*`）。
+- **实时审批与手机 PIN `/approval` 页面：** 敏感工具（`write_file`、`run_command`、`dispatch_agent_task`）默认挂起等待实时审批（支持限时授权）。开启独立 PIN 保护的移动端 `/approval` 页面（关闭或未设 PIN 时严格返回 `404`），随时在手机端一键批准或拒绝。
+- **L1 紧急熔断开关（Kill Switch）：** 在 Web 控制台或手机 `/approval` 页面一键触发，立即切断 Cloudflare 隧道、关闭 PC Bridge、清空活跃会话与限时授权，并拒绝所有待审批请求。
+- **Agent 任务收件箱（`dispatch_agent_task` / `get_agent_task`）：** 从远程 Muse 向本地编程 Agent（如 Antigravity / Cursor）派发结构化任务（存储于 `data/bridge_tasks.json`），并随时查询执行结果与 diff 摘要。
+- **跨账号会话交接（`save_handoff` / `load_handoff`）：** 无需交互审批即可将项目进度快照（`project_key`、`summary`、`next_steps`、`active_files`）保存在内部桥接元数据（`data/bridge_handoffs.json`）中，前一个 Muse 账号触达配额后，新账号可秒级无缝续接上下文。
 
 ---
 

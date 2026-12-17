@@ -73,6 +73,11 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
         <span>API Playground</span>
       </button>
+      <button data-t="bridge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span>PC Bridge</span>
+        <span class="nav-badge" id="navBridgeBadge" style="display:none">0</span>
+      </button>
 
       <div class="nav-group">Guide &amp; System</div>
       <button data-t="howto">
@@ -176,6 +181,236 @@
 
       <!-- @include partials/tab-play.html -->
 
+      <section id="tab-bridge" class="tab tab-panel">
+        <div class="page-head">
+          <div>
+            <h1>PC Bridge</h1>
+            <p class="page-sub">Two-way remote MCP connector for Muse with live approval, folder boundaries, and emergency kill switch.</p>
+          </div>
+          <div class="bridge-top-right">
+            <button type="button" class="ghost mini" onclick="loadBridgeAll(true)">Refresh</button>
+            <button type="button" class="danger bridge-kill-btn" id="btnBridgeKill" onclick="bridgeKillSwitch()">L1 Emergency Stop</button>
+          </div>
+        </div>
+
+        <!-- Section 1: Connection & Emergency Control -->
+        <div class="card card-accent">
+          <div class="bridge-top-bar">
+            <div class="bridge-top-left">
+              <h3 style="margin:0">Connection &amp; Tunnel</h3>
+              <label class="bridge-toggle-inline" title="Enable or disable PC Bridge">
+                <span class="switch">
+                  <input type="checkbox" id="bridgeEnabledToggle" onchange="bridgeToggleEnabled(this.checked)">
+                  <span class="slider"></span>
+                </span>
+                <span id="bridgeEnabledLbl">Bridge Disabled</span>
+              </label>
+              <span class="pill" id="bridgeTunnelPill"><span class="led"></span>Tunnel <b>Stopped</b></span>
+            </div>
+            <div class="bridge-top-right">
+              <button type="button" class="mini" id="btnBridgeTunnelStart" onclick="bridgeStartTunnel()">Start Tunnel</button>
+              <button type="button" class="ghost mini" id="btnBridgeTunnelStop" onclick="bridgeStopTunnel()">Stop Tunnel</button>
+              <button type="button" class="ghost mini" id="btnBridgeInstallCf" style="display:none" onclick="bridgeInstallCloudflared()">Install cloudflared</button>
+            </div>
+          </div>
+          <div class="field-stack">
+            <div>
+              <label for="bridgeEndpointUrl">Remote MCP Bridge URL</label>
+              <div class="copyline">
+                <input type="text" id="bridgeEndpointUrl" readonly placeholder="Start tunnel to generate https://*.trycloudflare.com/mcp/bridge" data-no-i18n>
+                <button type="button" class="ghost mini" onclick="copyEl('bridgeEndpointUrl')">Copy</button>
+              </div>
+            </div>
+            <div class="hint" id="bridgeTunnelNote" style="margin:0">Start the Cloudflare Quick Tunnel to expose a temporary HTTPS endpoint for Muse Custom Connector.</div>
+          </div>
+        </div>
+
+        <!-- Section 2: One-Click Muse Connector Setup -->
+        <div class="settings-grid" style="margin-bottom:16px">
+          <div class="card">
+            <h3>One-Click Muse Connector Setup</h3>
+            <div class="hint">Generate a dedicated Bridge token (isolated from your Admin API Key) and paste the connector prompt into Muse chat.</div>
+            <form onsubmit="event.preventDefault();bridgeCreateToken()">
+              <div class="copyline">
+                <input type="text" id="bridgeTokenName" placeholder="Token name (e.g. Muse Desktop)" autocomplete="off">
+                <button type="submit" class="mini" id="btnBridgeGenToken">Generate Token</button>
+              </div>
+            </form>
+
+            <div class="bridge-token-reveal" id="bridgeNewTokenBox" style="display:none">
+              <div class="bridge-token-reveal-head">
+                <span>New Bridge Token (shown once — copy now)</span>
+                <button type="button" class="ghost mini" onclick="bridgeDismissNewToken()">Dismiss</button>
+              </div>
+              <div class="copyline">
+                <input type="text" id="bridgeNewTokenVal" readonly data-no-i18n>
+                <button type="button" class="ghost mini" onclick="copyEl('bridgeNewTokenVal')">Copy Token</button>
+              </div>
+              <div class="bridge-token-actions">
+                <button type="button" class="mini" onclick="bridgeCopyConnectorPrompt()">Copy Muse Custom Connector Prompt</button>
+              </div>
+            </div>
+
+            <div class="bridge-list" id="bridgeTokensList">
+              <div class="empty">No active bridge tokens yet.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-bar">
+              <h3 style="margin:0">Remote Mobile Approval Page</h3>
+              <label class="bridge-toggle-inline">
+                <span class="switch">
+                  <input type="checkbox" id="bridgeRemoteApprovalToggle" onchange="bridgeSaveConfig({remote_approval_enabled: this.checked})">
+                  <span class="slider"></span>
+                </span>
+                <span id="bridgeRemoteApprovalLbl">Disabled</span>
+              </label>
+            </div>
+            <div class="hint">Approve or reject incoming write and command requests from your phone via the PIN-protected <code>/approval</code> page.</div>
+            <div class="field-stack">
+              <div>
+                <label for="bridgeApprovalPin">Approval PIN <span class="badge mute" id="bridgePinBadge" style="margin-left:6px">Not set</span></label>
+                <form onsubmit="event.preventDefault();bridgeSetPin()">
+                  <div class="copyline">
+                    <input type="password" id="bridgeApprovalPin" placeholder="Enter 4-16 digit PIN" autocomplete="new-password">
+                    <button type="submit" class="mini">Set PIN</button>
+                  </div>
+                </form>
+              </div>
+              <div>
+                <label for="bridgeApprovalUrl">Mobile Approval URL</label>
+                <div class="copyline">
+                  <input type="text" id="bridgeApprovalUrl" readonly placeholder="Enable tunnel and remote approval to get URL" data-no-i18n>
+                  <button type="button" class="ghost mini" onclick="copyEl('bridgeApprovalUrl')">Copy</button>
+                  <a id="bridgeApprovalOpen" href="#" target="_blank" class="btnlike ghostlike mini" style="display:none">Open ↗</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Live Pending Approvals -->
+        <div class="card" id="bridgeApprovalsCard">
+          <div class="card-bar">
+            <div class="card-bar-left">
+              <h3 style="margin:0">Live Pending Approvals</h3>
+              <span class="badge mute" id="bridgePendingCountBadge">0 pending</span>
+            </div>
+            <div class="card-bar-right">
+              <button type="button" class="ghost mini" onclick="loadBridgeApprovals()">Refresh</button>
+            </div>
+          </div>
+          <div class="hint">Write and command requests from Muse pause here until you approve or reject them.</div>
+          <div class="bridge-list" id="bridgeApprovalsList">
+            <div class="empty">No pending approval requests.</div>
+          </div>
+        </div>
+
+        <!-- Section 4: Security Boundaries -->
+        <div class="card">
+          <h3>Security Boundaries</h3>
+          <div class="hint">Muse can only access paths inside Allowed Folders. Sensitive files (<code>.env</code>, <code>accounts.json</code>, <code>pc_bridge.json</code>) are always blocked.</div>
+          <div class="bridge-sec-grid">
+            <div>
+              <label for="bridgeFolderInput">Allowed Folders</label>
+              <form onsubmit="event.preventDefault();bridgeAddFolder()">
+                <div class="copyline">
+                  <input type="text" id="bridgeFolderInput" placeholder="e.g. C:\Users\You\Projects\my-app" spellcheck="false" autocomplete="off">
+                  <button type="submit" class="mini">Add Folder</button>
+                </div>
+              </form>
+              <div class="bridge-list" id="bridgeFoldersList">
+                <div class="empty">No allowed folders configured.</div>
+              </div>
+            </div>
+
+            <div>
+              <label>Tool Permissions</label>
+              <div class="bridge-perm-list">
+                <div class="bridge-perm-row">
+                  <div class="bridge-perm-info">
+                    <span class="bridge-perm-title">Read Files</span>
+                    <span class="bridge-perm-sub">List and read files inside allowed folders</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="bridgePermRead" onchange="bridgeSavePermissions()">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="bridge-perm-row">
+                  <div class="bridge-perm-info">
+                    <span class="bridge-perm-title">Write Files (Approval)</span>
+                    <span class="bridge-perm-sub">Create or edit files with live human approval</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="bridgePermWrite" onchange="bridgeSavePermissions()">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="bridge-perm-row">
+                  <div class="bridge-perm-info">
+                    <span class="bridge-perm-title">Run Commands (Approval)</span>
+                    <span class="bridge-perm-sub">Execute shell commands with live human approval</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="bridgePermExec" onchange="bridgeSavePermissions()">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="bridge-perm-row">
+                  <div class="bridge-perm-info">
+                    <span class="bridge-perm-title">Agent Task Inbox</span>
+                    <span class="bridge-perm-sub">Allow Muse to queue tasks in your local inbox</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="bridgePermInbox" onchange="bridgeSavePermissions()">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 5: Agent Task Inbox & Live Audit Log -->
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-bar">
+              <h3 style="margin:0">Agent Task Inbox</h3>
+              <span class="badge mute" id="bridgeTasksCountBadge">0 tasks</span>
+            </div>
+            <div class="hint">Tasks dispatched by Muse for your local agent or manual follow-up.</div>
+            <div class="bridge-list" id="bridgeTasksList">
+              <div class="empty">No agent tasks in inbox.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-bar">
+              <h3 style="margin:0">Live Audit Log</h3>
+              <button type="button" class="ghost mini" onclick="loadBridgeAudit()">Refresh</button>
+            </div>
+            <div class="hint">Recent MCP Bridge tool calls and approval outcomes.</div>
+            <div class="bridge-audit-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Tool</th>
+                    <th>Target</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="bridgeAuditBody">
+                  <tr><td colspan="4" class="empty">No audit events yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- @include partials/tab-howto.html -->
 
       <!-- @include partials/tab-cookie.html -->
@@ -252,6 +487,7 @@
 <!-- @script js/tasks.js -->
 <!-- @script js/media.js -->
 <!-- @script js/playground.js -->
+<!-- @script js/bridge.js -->
 <!-- @script js/updater.js -->
 </body>
 </html>

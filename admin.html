@@ -1147,6 +1147,58 @@ button.mini,.btnlike.mini{height:28px;padding:0 10px;font-size:12.5px}
 }
 @media (max-width:900px){.pool-settings-grid{grid-template-columns:1fr}}
 
+/* PC Bridge Tab */
+.bridge-top-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bridge-top-left,.bridge-top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bridge-toggle-inline{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text);cursor:pointer;user-select:none}
+.bridge-kill-btn{background:linear-gradient(180deg,#dc2626 0%,#b91c1c 100%)!important;border-color:rgba(248,113,113,.6)!important;color:#fff!important;font-weight:650}
+.bridge-kill-btn:hover{background:linear-gradient(180deg,#ef4444 0%,#dc2626 100%)!important}
+.bridge-token-reveal{
+  margin:12px 0;padding:12px 14px;border-radius:9px;
+  background:rgba(16,185,129,.09);border:1px solid rgba(16,185,129,.42);
+}
+.bridge-token-reveal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:12.5px;font-weight:600;color:var(--accent)}
+.bridge-token-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.bridge-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.bridge-list-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:9px 12px;border-radius:8px;background:var(--bg2);border:1px solid var(--line);
+}
+.bridge-list-meta{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.bridge-list-title{font-size:13px;font-weight:600;color:var(--text);word-break:break-all}
+.bridge-list-sub{font-size:11.5px;color:var(--muted)}
+.bridge-approval-card{
+  padding:12px 14px;border-radius:9px;background:var(--bg2);
+  border:1px solid rgba(245,158,11,.42);border-left:3px solid var(--warn);
+  display:flex;flex-direction:column;gap:8px;
+}
+.bridge-approval-card.risk-high{border-color:rgba(239,68,68,.45);border-left-color:var(--bad)}
+.bridge-approval-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bridge-code-preview{
+  margin:0;padding:8px 10px;border-radius:7px;background:rgba(8,12,21,.82);border:1px solid var(--line);
+  font-size:12px;color:#e2e8f0;max-height:130px;overflow:auto;white-space:pre-wrap;word-break:break-all;
+}
+.bridge-approval-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bridge-sec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.bridge-perm-list{display:flex;flex-direction:column;gap:8px}
+.bridge-perm-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:9px 12px;border-radius:8px;background:var(--bg2);border:1px solid var(--line);
+}
+.bridge-perm-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bridge-perm-title{font-size:13px;font-weight:600;color:var(--text)}
+.bridge-perm-sub{font-size:11.5px;color:var(--muted)}
+.bridge-task-card{
+  padding:11px 13px;border-radius:8px;background:var(--bg2);border:1px solid var(--line);
+  display:flex;flex-direction:column;gap:8px;
+}
+.bridge-task-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bridge-task-foot input{flex:1;min-width:160px;height:30px;font-size:12.5px}
+.bridge-audit-wrap{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.bridge-audit-wrap table{margin:0;width:100%}
+.nav-badge.bridge-alert{background:rgba(245,158,11,.2);color:var(--warn)}
+@media (max-width:900px){.bridge-sec-grid{grid-template-columns:1fr}}
+
   
   @media (max-width:1480px){
     aside.sidebar{flex:0 0 184px;width:184px;padding:14px 10px 20px}
@@ -1266,6 +1318,11 @@ button.mini,.btnlike.mini{height:28px;padding:0 10px;font-size:12.5px}
       <button data-t="play">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
         <span>API Playground</span>
+      </button>
+      <button data-t="bridge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span>PC Bridge</span>
+        <span class="nav-badge" id="navBridgeBadge" style="display:none">0</span>
       </button>
 
       <div class="nav-group">Guide &amp; System</div>
@@ -1920,6 +1977,236 @@ button.mini,.btnlike.mini{height:28px;padding:0 10px;font-size:12.5px}
       </details>
     </div>
   </section>
+
+      <section id="tab-bridge" class="tab tab-panel">
+        <div class="page-head">
+          <div>
+            <h1>PC Bridge</h1>
+            <p class="page-sub">Two-way remote MCP connector for Muse with live approval, folder boundaries, and emergency kill switch.</p>
+          </div>
+          <div class="bridge-top-right">
+            <button type="button" class="ghost mini" onclick="loadBridgeAll(true)">Refresh</button>
+            <button type="button" class="danger bridge-kill-btn" id="btnBridgeKill" onclick="bridgeKillSwitch()">L1 Emergency Stop</button>
+          </div>
+        </div>
+
+        <!-- Section 1: Connection & Emergency Control -->
+        <div class="card card-accent">
+          <div class="bridge-top-bar">
+            <div class="bridge-top-left">
+              <h3 style="margin:0">Connection &amp; Tunnel</h3>
+              <label class="bridge-toggle-inline" title="Enable or disable PC Bridge">
+                <span class="switch">
+                  <input type="checkbox" id="bridgeEnabledToggle" onchange="bridgeToggleEnabled(this.checked)">
+                  <span class="slider"></span>
+                </span>
+                <span id="bridgeEnabledLbl">Bridge Disabled</span>
+              </label>
+              <span class="pill" id="bridgeTunnelPill"><span class="led"></span>Tunnel <b>Stopped</b></span>
+            </div>
+            <div class="bridge-top-right">
+              <button type="button" class="mini" id="btnBridgeTunnelStart" onclick="bridgeStartTunnel()">Start Tunnel</button>
+              <button type="button" class="ghost mini" id="btnBridgeTunnelStop" onclick="bridgeStopTunnel()">Stop Tunnel</button>
+              <button type="button" class="ghost mini" id="btnBridgeInstallCf" style="display:none" onclick="bridgeInstallCloudflared()">Install cloudflared</button>
+            </div>
+          </div>
+          <div class="field-stack">
+            <div>
+              <label for="bridgeEndpointUrl">Remote MCP Bridge URL</label>
+              <div class="copyline">
+                <input type="text" id="bridgeEndpointUrl" readonly placeholder="Start tunnel to generate https://*.trycloudflare.com/mcp/bridge" data-no-i18n>
+                <button type="button" class="ghost mini" onclick="copyEl('bridgeEndpointUrl')">Copy</button>
+              </div>
+            </div>
+            <div class="hint" id="bridgeTunnelNote" style="margin:0">Start the Cloudflare Quick Tunnel to expose a temporary HTTPS endpoint for Muse Custom Connector.</div>
+          </div>
+        </div>
+
+        <!-- Section 2: One-Click Muse Connector Setup -->
+        <div class="settings-grid" style="margin-bottom:16px">
+          <div class="card">
+            <h3>One-Click Muse Connector Setup</h3>
+            <div class="hint">Generate a dedicated Bridge token (isolated from your Admin API Key) and paste the connector prompt into Muse chat.</div>
+            <form onsubmit="event.preventDefault();bridgeCreateToken()">
+              <div class="copyline">
+                <input type="text" id="bridgeTokenName" placeholder="Token name (e.g. Muse Desktop)" autocomplete="off">
+                <button type="submit" class="mini" id="btnBridgeGenToken">Generate Token</button>
+              </div>
+            </form>
+
+            <div class="bridge-token-reveal" id="bridgeNewTokenBox" style="display:none">
+              <div class="bridge-token-reveal-head">
+                <span>New Bridge Token (shown once — copy now)</span>
+                <button type="button" class="ghost mini" onclick="bridgeDismissNewToken()">Dismiss</button>
+              </div>
+              <div class="copyline">
+                <input type="text" id="bridgeNewTokenVal" readonly data-no-i18n>
+                <button type="button" class="ghost mini" onclick="copyEl('bridgeNewTokenVal')">Copy Token</button>
+              </div>
+              <div class="bridge-token-actions">
+                <button type="button" class="mini" onclick="bridgeCopyConnectorPrompt()">Copy Muse Custom Connector Prompt</button>
+              </div>
+            </div>
+
+            <div class="bridge-list" id="bridgeTokensList">
+              <div class="empty">No active bridge tokens yet.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-bar">
+              <h3 style="margin:0">Remote Mobile Approval Page</h3>
+              <label class="bridge-toggle-inline">
+                <span class="switch">
+                  <input type="checkbox" id="bridgeRemoteApprovalToggle" onchange="bridgeSaveConfig({remote_approval_enabled: this.checked})">
+                  <span class="slider"></span>
+                </span>
+                <span id="bridgeRemoteApprovalLbl">Disabled</span>
+              </label>
+            </div>
+            <div class="hint">Approve or reject incoming write and command requests from your phone via the PIN-protected <code>/approval</code> page.</div>
+            <div class="field-stack">
+              <div>
+                <label for="bridgeApprovalPin">Approval PIN <span class="badge mute" id="bridgePinBadge" style="margin-left:6px">Not set</span></label>
+                <form onsubmit="event.preventDefault();bridgeSetPin()">
+                  <div class="copyline">
+                    <input type="password" id="bridgeApprovalPin" placeholder="Enter 4-16 digit PIN" autocomplete="new-password">
+                    <button type="submit" class="mini">Set PIN</button>
+                  </div>
+                </form>
+              </div>
+              <div>
+                <label for="bridgeApprovalUrl">Mobile Approval URL</label>
+                <div class="copyline">
+                  <input type="text" id="bridgeApprovalUrl" readonly placeholder="Enable tunnel and remote approval to get URL" data-no-i18n>
+                  <button type="button" class="ghost mini" onclick="copyEl('bridgeApprovalUrl')">Copy</button>
+                  <a id="bridgeApprovalOpen" href="#" target="_blank" class="btnlike ghostlike mini" style="display:none">Open ↗</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Live Pending Approvals -->
+        <div class="card" id="bridgeApprovalsCard">
+          <div class="card-bar">
+            <div class="card-bar-left">
+              <h3 style="margin:0">Live Pending Approvals</h3>
+              <span class="badge mute" id="bridgePendingCountBadge">0 pending</span>
+            </div>
+            <div class="card-bar-right">
+              <button type="button" class="ghost mini" onclick="loadBridgeApprovals()">Refresh</button>
+            </div>
+          </div>
+          <div class="hint">Write and command requests from Muse pause here until you approve or reject them.</div>
+          <div class="bridge-list" id="bridgeApprovalsList">
+            <div class="empty">No pending approval requests.</div>
+          </div>
+        </div>
+
+        <!-- Section 4: Security Boundaries -->
+        <div class="card">
+          <h3>Security Boundaries</h3>
+          <div class="hint">Muse can only access paths inside Allowed Folders. Sensitive files (<code>.env</code>, <code>accounts.json</code>, <code>pc_bridge.json</code>) are always blocked.</div>
+          <div class="bridge-sec-grid">
+            <div>
+              <label for="bridgeFolderInput">Allowed Folders</label>
+              <form onsubmit="event.preventDefault();bridgeAddFolder()">
+                <div class="copyline">
+                  <input type="text" id="bridgeFolderInput" placeholder="e.g. C:\Users\You\Projects\my-app" spellcheck="false" autocomplete="off">
+                  <button type="submit" class="mini">Add Folder</button>
+                </div>
+              </form>
+              <div class="bridge-list" id="bridgeFoldersList">
+                <div class="empty">No allowed folders configured.</div>
+              </div>
+            </div>
+
+            <div>
+              <label>Tool Permissions</label>
+              <div class="bridge-perm-list">
+                <div class="bridge-perm-row">
+                  <div class="bridge-perm-info">
+                    <span class="bridge-perm-title">Read Files</span>
+                    <span class="bridge-perm-sub">List and read files inside allowed folders</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="bridgePermRead" onchange="bridgeSavePermissions()">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="bridge-perm-row">
+                  <div class="bridge-perm-info">
+                    <span class="bridge-perm-title">Write Files (Approval)</span>
+                    <span class="bridge-perm-sub">Create or edit files with live human approval</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="bridgePermWrite" onchange="bridgeSavePermissions()">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="bridge-perm-row">
+                  <div class="bridge-perm-info">
+                    <span class="bridge-perm-title">Run Commands (Approval)</span>
+                    <span class="bridge-perm-sub">Execute shell commands with live human approval</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="bridgePermExec" onchange="bridgeSavePermissions()">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="bridge-perm-row">
+                  <div class="bridge-perm-info">
+                    <span class="bridge-perm-title">Agent Task Inbox</span>
+                    <span class="bridge-perm-sub">Allow Muse to queue tasks in your local inbox</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="bridgePermInbox" onchange="bridgeSavePermissions()">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 5: Agent Task Inbox & Live Audit Log -->
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-bar">
+              <h3 style="margin:0">Agent Task Inbox</h3>
+              <span class="badge mute" id="bridgeTasksCountBadge">0 tasks</span>
+            </div>
+            <div class="hint">Tasks dispatched by Muse for your local agent or manual follow-up.</div>
+            <div class="bridge-list" id="bridgeTasksList">
+              <div class="empty">No agent tasks in inbox.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-bar">
+              <h3 style="margin:0">Live Audit Log</h3>
+              <button type="button" class="ghost mini" onclick="loadBridgeAudit()">Refresh</button>
+            </div>
+            <div class="hint">Recent MCP Bridge tool calls and approval outcomes.</div>
+            <div class="bridge-audit-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Tool</th>
+                    <th>Target</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="bridgeAuditBody">
+                  <tr><td colspan="4" class="empty">No audit events yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
 
   <section class="tab" id="tab-howto">
     <div class="page-head">
@@ -3507,6 +3794,104 @@ Object.assign(I18N_TR, {
   "Failed to open Chrome: ": "Chrome açılamadı: "
 });
 
+Object.assign(I18N_TR, {
+  "PC Bridge": "PC Köprüsü",
+  "Two-way remote MCP connector for Muse with live approval, folder boundaries, and emergency kill switch.": "Canlı onay, klasör sınırları ve acil durdurma anahtarıyla Muse için çift yönlü uzak MCP köprüsü.",
+  "L1 Emergency Stop": "L1 Acil Durdurma",
+  "Connection & Tunnel": "Bağlantı ve Tünel",
+  "Enable or disable PC Bridge": "PC Köprüsünü aç veya kapat",
+  "Bridge Enabled": "Köprü Aktif",
+  "Bridge Disabled": "Köprü Kapalı",
+  "Tunnel": "Tünel",
+  "Start Tunnel": "Tüneli Başlat",
+  "Stop Tunnel": "Tüneli Durdur",
+  "Install cloudflared": "cloudflared Kur",
+  "Installing…": "Kuruluyor…",
+  "Starting…": "Başlatılıyor…",
+  "Stopping…": "Durduruluyor…",
+  "Remote MCP Bridge URL": "Uzak MCP Köprü URL'si",
+  "Start the Cloudflare Quick Tunnel to expose a temporary HTTPS endpoint for Muse Custom Connector.": "Muse Custom Connector için geçici bir HTTPS uç noktası açmak üzere Cloudflare Quick Tunnel'ı başlatın.",
+  "One-Click Muse Connector Setup": "Tek Tıkla Muse Bağlayıcı Kurulumu",
+  "Generate a dedicated Bridge token (isolated from your Admin API Key) and paste the connector prompt into Muse chat.": "Admin API Key'inizden izole özel bir Köprü token'ı oluşturun ve bağlayıcı komutunu Muse sohbetine yapıştırın.",
+  "Token name (e.g. Muse Desktop)": "Token adı (ör. Muse Masaüstü)",
+  "Generate Token": "Token Oluştur",
+  "New Bridge Token (shown once — copy now)": "Yeni Köprü Token'ı (yalnızca bir kez gösterilir — şimdi kopyalayın)",
+  "Dismiss": "Kapat",
+  "Copy Token": "Token'ı Kopyala",
+  "Copy Muse Custom Connector Prompt": "Muse Özel Bağlayıcı Komutunu Kopyala",
+  "No active bridge tokens yet.": "Henüz aktif köprü token'ı yok.",
+  "Revoke": "İptal Et",
+  "Remote Mobile Approval Page": "Uzak Mobil Onay Sayfası",
+  "Enabled": "Aktif",
+  "Approve or reject incoming write and command requests from your phone via the PIN-protected": "Gelen yazma ve komut isteklerini telefonunuzdan PIN korumalı",
+  "page.": "sayfası üzerinden onaylayın veya reddedin.",
+  "Approval PIN": "Onay PIN'i",
+  "Not set": "Ayarlı değil",
+  "PIN set": "PIN ayarlı",
+  "Enter 4-16 digit PIN": "4-16 haneli PIN girin",
+  "Set PIN": "PIN Ayarla",
+  "Mobile Approval URL": "Mobil Onay URL'si",
+  "Live Pending Approvals": "Canlı Bekleyen Onaylar",
+  "0 pending": "0 bekleyen",
+  "Write and command requests from Muse pause here until you approve or reject them.": "Muse'dan gelen yazma ve komut istekleri siz onaylayana veya reddedene kadar burada bekler.",
+  "No pending approval requests.": "Bekleyen onay isteği yok.",
+  "Approve": "Onayla",
+  "Approve + 15m": "Onayla + 15 dk",
+  "Reject": "Reddet",
+  "Security Boundaries": "Güvenlik Sınırları",
+  "Allowed Folders": "İzin Verilen Klasörler",
+  "e.g. C:\\Users\\You\\Projects\\my-app": "ör. C:\\Users\\Kullanici\\Projeler\\uygulamam",
+  "Add Folder": "Klasör Ekle",
+  "No allowed folders configured.": "İzin verilen klasör tanımlanmadı.",
+  "Remove": "Kaldır",
+  "Tool Permissions": "Araç İzinleri",
+  "Read Files": "Dosya Okuma",
+  "List and read files inside allowed folders": "İzin verilen klasörlerdeki dosyaları listele ve oku",
+  "Write Files (Approval)": "Dosya Yazma (Onaylı)",
+  "Create or edit files with live human approval": "Canlı insan onayıyla dosya oluştur veya düzenle",
+  "Run Commands (Approval)": "Komut Çalıştırma (Onaylı)",
+  "Execute shell commands with live human approval": "Canlı insan onayıyla kabuk komutları çalıştır",
+  "Agent Task Inbox": "Ajan Görev Kutusu",
+  "Allow Muse to queue tasks in your local inbox": "Muse'un yerel görev kutunuza iş bırakmasına izin ver",
+  "0 tasks": "0 görev",
+  "Tasks dispatched by Muse for your local agent or manual follow-up.": "Muse tarafından yerel ajanınız veya manuel takip için gönderilen görevler.",
+  "No agent tasks in inbox.": "Görev kutusunda ajan görevi yok.",
+  "Result note (optional)": "Sonuç notu (isteğe bağlı)",
+  "Mark Done": "Tamamlandı",
+  "Mark Failed": "Başarısız",
+  "Live Audit Log": "Canlı Denetim Günlüğü",
+  "Recent MCP Bridge tool calls and approval outcomes.": "Son MCP Köprü araç çağrıları ve onay sonuçları.",
+  "Time": "Zaman",
+  "Tool": "Araç",
+  "Target": "Hedef",
+  "Status": "Durum",
+  "No audit events yet.": "Henüz denetim kaydı yok.",
+  "Bridge settings saved": "Köprü ayarları kaydedildi",
+  "Tunnel started": "Tünel başlatıldı",
+  "Tunnel stopped": "Tünel durduruldu",
+  "cloudflared installed": "cloudflared kuruldu",
+  "Bridge token created": "Köprü token'ı oluşturuldu",
+  "Bridge token revoked": "Köprü token'ı iptal edildi",
+  "Approval PIN updated": "Onay PIN'i güncellendi",
+  "Folder added": "Klasör eklendi",
+  "Folder removed": "Klasör kaldırıldı",
+  "Request approved": "İstek onaylandı",
+  "Request approved (+15m session)": "İstek onaylandı (+15 dk oturum)",
+  "Request rejected": "İstek reddedildi",
+  "Task updated": "Görev güncellendi",
+  "L1 Emergency Stop triggered — Bridge disabled and pending requests rejected": "L1 Acil Durdurma tetiklendi — Köprü kapatıldı ve bekleyen istekler reddedildi",
+  "Muse Custom Connector prompt copied": "Muse Özel Bağlayıcı komutu kopyalandı",
+  "Pending": "Bekliyor",
+  "Done": "Tamamlandı",
+  "Failed": "Başarısız",
+  "Approved": "Onaylandı",
+  "Rejected": "Reddedildi",
+  "Blocked": "Engellendi",
+  "High Risk": "Yüksek Risk",
+  "Medium Risk": "Orta Risk",
+  "Low Risk": "Düşük Risk"
+});
+
 /* ================= 简体中文界面词典 (ZH-CN) =================
  * 技术术语（Muse2Grid、muse.ai、API、Cookie、Proxy、JSON、SDK、MCP、HTTP、
  * OpenAI、Anthropic、SSE、wispeldev、m2a_、hatch_sess、hatch_vml、ZIP、PNG、MP4、RAM）
@@ -4370,6 +4755,104 @@ Object.assign(I18N_ZH, {
   "Open account in isolated Chrome": "在独立 Chrome 窗口中打开该账号",
   "Opened in Chrome": "已在 Chrome 中打开",
   "Failed to open Chrome: ": "打开 Chrome 失败："
+});
+
+Object.assign(I18N_ZH, {
+  "PC Bridge": "PC 桥接",
+  "Two-way remote MCP connector for Muse with live approval, folder boundaries, and emergency kill switch.": "面向 Muse 的双向远程 MCP 桥接器，支持实时审批、目录边界隔离与紧急熔断开关。",
+  "L1 Emergency Stop": "L1 紧急停止",
+  "Connection & Tunnel": "连接与隧道",
+  "Enable or disable PC Bridge": "启用或禁用 PC 桥接",
+  "Bridge Enabled": "桥接已启用",
+  "Bridge Disabled": "桥接已禁用",
+  "Tunnel": "隧道",
+  "Start Tunnel": "启动隧道",
+  "Stop Tunnel": "停止隧道",
+  "Install cloudflared": "安装 cloudflared",
+  "Installing…": "正在安装…",
+  "Starting…": "正在启动…",
+  "Stopping…": "正在停止…",
+  "Remote MCP Bridge URL": "远程 MCP 桥接 URL",
+  "Start the Cloudflare Quick Tunnel to expose a temporary HTTPS endpoint for Muse Custom Connector.": "启动 Cloudflare Quick Tunnel，为 Muse Custom Connector 暴露临时 HTTPS 端点。",
+  "One-Click Muse Connector Setup": "一键 Muse 连接器配置",
+  "Generate a dedicated Bridge token (isolated from your Admin API Key) and paste the connector prompt into Muse chat.": "生成独立于 Admin API Key 的专用桥接 Token，并将连接提示词粘贴到 Muse 对话中。",
+  "Token name (e.g. Muse Desktop)": "Token 名称（例如 Muse Desktop）",
+  "Generate Token": "生成 Token",
+  "New Bridge Token (shown once — copy now)": "新桥接 Token（仅显示一次 — 请立即复制）",
+  "Dismiss": "关闭",
+  "Copy Token": "复制 Token",
+  "Copy Muse Custom Connector Prompt": "复制 Muse 自定义连接器提示词",
+  "No active bridge tokens yet.": "暂无活跃的桥接 Token。",
+  "Revoke": "吊销",
+  "Remote Mobile Approval Page": "远程移动端审批页",
+  "Enabled": "已启用",
+  "Approve or reject incoming write and command requests from your phone via the PIN-protected": "在手机上通过受 PIN 保护的",
+  "page.": "页面批准或拒绝写入与命令请求。",
+  "Approval PIN": "审批 PIN",
+  "Not set": "未设置",
+  "PIN set": "已设置 PIN",
+  "Enter 4-16 digit PIN": "输入 4-16 位 PIN",
+  "Set PIN": "设置 PIN",
+  "Mobile Approval URL": "移动端审批 URL",
+  "Live Pending Approvals": "实时待审批请求",
+  "0 pending": "0 条待审批",
+  "Write and command requests from Muse pause here until you approve or reject them.": "来自 Muse 的写入与命令执行请求会在此暂停，等待你的批准或拒绝。",
+  "No pending approval requests.": "当前无待审批请求。",
+  "Approve": "批准",
+  "Approve + 15m": "批准 + 15分钟",
+  "Reject": "拒绝",
+  "Security Boundaries": "安全边界",
+  "Allowed Folders": "允许访问的目录",
+  "e.g. C:\\Users\\You\\Projects\\my-app": "例如 C:\\Users\\You\\Projects\\my-app",
+  "Add Folder": "添加目录",
+  "No allowed folders configured.": "尚未配置允许的目录。",
+  "Remove": "移除",
+  "Tool Permissions": "工具权限",
+  "Read Files": "读取文件",
+  "List and read files inside allowed folders": "列出并读取允许目录内的文件",
+  "Write Files (Approval)": "写入文件（需审批）",
+  "Create or edit files with live human approval": "经人工实时审批后创建或编辑文件",
+  "Run Commands (Approval)": "运行命令（需审批）",
+  "Execute shell commands with live human approval": "经人工实时审批后执行终端命令",
+  "Agent Task Inbox": "Agent 任务收件箱",
+  "Allow Muse to queue tasks in your local inbox": "允许 Muse 向本地收件箱派发任务",
+  "0 tasks": "0 个任务",
+  "Tasks dispatched by Muse for your local agent or manual follow-up.": "由 Muse 派发给本地 Agent 或人工处理的任务。",
+  "No agent tasks in inbox.": "收件箱中暂无 Agent 任务。",
+  "Result note (optional)": "结果备注（可选）",
+  "Mark Done": "标记完成",
+  "Mark Failed": "标记失败",
+  "Live Audit Log": "实时审计日志",
+  "Recent MCP Bridge tool calls and approval outcomes.": "最近的 MCP 桥接工具调用与审批结果。",
+  "Time": "时间",
+  "Tool": "工具",
+  "Target": "目标",
+  "Status": "状态",
+  "No audit events yet.": "暂无审计记录。",
+  "Bridge settings saved": "桥接设置已保存",
+  "Tunnel started": "隧道已启动",
+  "Tunnel stopped": "隧道已停止",
+  "cloudflared installed": "cloudflared 已安装",
+  "Bridge token created": "桥接 Token 已创建",
+  "Bridge token revoked": "桥接 Token 已吊销",
+  "Approval PIN updated": "审批 PIN 已更新",
+  "Folder added": "目录已添加",
+  "Folder removed": "目录已移除",
+  "Request approved": "请求已批准",
+  "Request approved (+15m session)": "请求已批准（+15分钟免批）",
+  "Request rejected": "请求已拒绝",
+  "Task updated": "任务已更新",
+  "L1 Emergency Stop triggered — Bridge disabled and pending requests rejected": "已触发 L1 紧急停止 — 桥接已关闭且待审批请求已全部拒绝",
+  "Muse Custom Connector prompt copied": "Muse 自定义连接器提示词已复制",
+  "Pending": "待处理",
+  "Done": "已完成",
+  "Failed": "失败",
+  "Approved": "已批准",
+  "Rejected": "已拒绝",
+  "Blocked": "已拦截",
+  "High Risk": "高风险",
+  "Medium Risk": "中风险",
+  "Low Risk": "低风险"
 });
 
 /* ================= UI Language (EN / TR / ZH) ================= */
@@ -6538,6 +7021,563 @@ async function runVideo(){
     btn.disabled = false; btn.textContent = t('Generate video');
   }
 }
+
+/* ================= PC Bridge (Two-Way Remote Muse Connector) ================= */
+let _bridgeStatus = null;
+let _bridgeLastPlainToken = '';
+let _bridgePollTimer = null;
+
+function _bridgeSetBadge(count) {
+  const el = $('navBridgeBadge');
+  if (!el) return;
+  const n = Number(count) || 0;
+  el.textContent = String(n);
+  el.style.display = n > 0 ? 'inline-block' : 'none';
+  el.classList.toggle('show', n > 0);
+  el.classList.toggle('bridge-alert', n > 0);
+}
+
+function _bridgeIsTabActive() {
+  const sec = $('tab-bridge');
+  return !!(sec && sec.classList.contains('active'));
+}
+
+function _bridgeFormatTime(ts) {
+  if (!ts) return '—';
+  const n = Number(ts);
+  if (!Number.isFinite(n)) return String(ts);
+  return fmtTime(n > 1e12 ? Math.floor(n / 1000) : n);
+}
+
+function _bridgeRenderStatus(s) {
+  _bridgeStatus = s;
+  if (!s) return;
+
+  const en = !!s.enabled;
+  if ($('bridgeEnabledToggle')) $('bridgeEnabledToggle').checked = en;
+  if ($('bridgeEnabledLbl')) $('bridgeEnabledLbl').textContent = t(en ? 'Bridge Enabled' : 'Bridge Disabled');
+
+  const tun = s.tunnel || {};
+  const tState = tun.status || 'stopped';
+  const pill = $('bridgeTunnelPill');
+  if (pill) {
+    pill.className = 'pill ' + (tState === 'running' ? 'on' : (tState === 'error' ? 'off' : ''));
+    const labelMap = {
+      running: t('Running'),
+      starting: t('Starting…'),
+      stopped: t('Stopped'),
+      error: t('Error'),
+    };
+    pill.innerHTML = `<span class="led"></span>${esc(t('Tunnel'))} <b>${esc(labelMap[tState] || tState)}</b>`;
+  }
+
+  const mcpUrl = tun.mcp_url || s.local_mcp_url || (location.origin + '/mcp/bridge');
+  if ($('bridgeEndpointUrl')) $('bridgeEndpointUrl').value = mcpUrl;
+
+  const note = $('bridgeTunnelNote');
+  if (note) {
+    if (tun.error) {
+      note.textContent = tun.error;
+      note.style.color = 'var(--bad)';
+    } else if (tState === 'running' && tun.mcp_url) {
+      note.style.color = 'var(--ok)';
+      const grantPart = (s.timed_grant_remaining_s > 0)
+        ? ` · ${Math.ceil(s.timed_grant_remaining_s / 60)}m auto-approve active`
+        : '';
+      note.textContent = `HTTPS Quick Tunnel active${grantPart}`;
+    } else {
+      note.style.color = '';
+      note.textContent = t('Start the Cloudflare Quick Tunnel to expose a temporary HTTPS endpoint for Muse Custom Connector.');
+    }
+  }
+
+  if ($('btnBridgeTunnelStart')) $('btnBridgeTunnelStart').disabled = (tState === 'running' || tState === 'starting');
+  if ($('btnBridgeTunnelStop')) $('btnBridgeTunnelStop').disabled = (tState === 'stopped');
+  if ($('btnBridgeInstallCf')) {
+    $('btnBridgeInstallCf').style.display = tun.cloudflared_available ? 'none' : 'inline-flex';
+  }
+
+  // Remote approval section
+  const remOn = !!s.remote_approval_enabled;
+  const hasPin = !!s.has_approval_pin;
+  if ($('bridgeRemoteApprovalToggle')) $('bridgeRemoteApprovalToggle').checked = remOn;
+  if ($('bridgeRemoteApprovalLbl')) $('bridgeRemoteApprovalLbl').textContent = t(remOn ? 'Enabled' : 'Disabled');
+  const pinBadge = $('bridgePinBadge');
+  if (pinBadge) {
+    pinBadge.className = 'badge ' + (hasPin ? 'ok' : 'mute');
+    pinBadge.textContent = t(hasPin ? 'PIN set' : 'Not set');
+  }
+  const approvalUrl = tun.approval_url || (remOn ? (location.origin + '/approval') : '');
+  if ($('bridgeApprovalUrl')) $('bridgeApprovalUrl').value = approvalUrl;
+  const openBtn = $('bridgeApprovalOpen');
+  if (openBtn) {
+    if (approvalUrl && remOn && hasPin) {
+      openBtn.href = approvalUrl;
+      openBtn.style.display = 'inline-flex';
+    } else {
+      openBtn.style.display = 'none';
+    }
+  }
+
+  // Permissions
+  const p = s.permissions || {};
+  if ($('bridgePermRead')) $('bridgePermRead').checked = !!p.read_files;
+  if ($('bridgePermWrite')) $('bridgePermWrite').checked = !!p.write_files;
+  if ($('bridgePermExec')) $('bridgePermExec').checked = !!p.run_commands;
+  if ($('bridgePermInbox')) $('bridgePermInbox').checked = !!p.agent_inbox;
+
+  // Allowed folders
+  _bridgeRenderFolders(s.allowed_dirs || []);
+
+  // Tokens
+  _bridgeRenderTokens(s.tokens || []);
+
+  // Pending badge
+  _bridgeSetBadge(s.pending_approvals_count || 0);
+}
+
+function _bridgeRenderFolders(dirs) {
+  const el = $('bridgeFoldersList');
+  if (!el) return;
+  if (!dirs.length) {
+    el.innerHTML = `<div class="empty">${esc(t('No allowed folders configured.'))}</div>`;
+    return;
+  }
+  el.innerHTML = dirs.map((d, idx) => `
+    <div class="bridge-list-item">
+      <div class="bridge-list-meta">
+        <span class="bridge-list-title mono" data-no-i18n>${esc(d)}</span>
+      </div>
+      <button type="button" class="danger mini" onclick="bridgeRemoveFolderByIdx(${idx})">${esc(t('Remove'))}</button>
+    </div>
+  `).join('');
+}
+
+function _bridgeRenderTokens(tokens) {
+  const el = $('bridgeTokensList');
+  if (!el) return;
+  const active = (tokens || []).filter((tk) => !tk.revoked);
+  if (!active.length) {
+    el.innerHTML = `<div class="empty">${esc(t('No active bridge tokens yet.'))}</div>`;
+    return;
+  }
+  el.innerHTML = active.map((tk) => {
+    const used = tk.last_used_at ? ago(tk.last_used_at) : 'Never';
+    return `
+      <div class="bridge-list-item">
+        <div class="bridge-list-meta">
+          <span class="bridge-list-title">${esc(tk.name || 'Bridge Token')} <code data-no-i18n>${esc(tk.prefix || '')}…</code></span>
+          <span class="bridge-list-sub" data-no-i18n>Created ${_bridgeFormatTime(tk.created_at)} · Last used: ${esc(used)}</span>
+        </div>
+        <button type="button" class="danger mini" onclick="bridgeRevokeToken('${esc(tk.id)}')">${esc(t('Revoke'))}</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function _bridgeRenderApprovals(data) {
+  const list = (data && Array.isArray(data.pending)) ? data.pending : [];
+  _bridgeSetBadge(list.length);
+
+  const badge = $('bridgePendingCountBadge');
+  if (badge) {
+    badge.className = 'badge ' + (list.length > 0 ? 'warn' : 'mute');
+    badge.textContent = list.length > 0 ? `${list.length} ${t('Pending')}` : t('0 pending');
+  }
+
+  const el = $('bridgeApprovalsList');
+  if (!el) return;
+  if (!list.length) {
+    el.innerHTML = `<div class="empty">${esc(t('No pending approval requests.'))}</div>`;
+    return;
+  }
+
+  el.innerHTML = list.map((req) => {
+    const tool = req.tool || 'tool';
+    const isHigh = tool === 'run_command';
+    const isMed = tool === 'write_file';
+    const riskCls = isHigh ? 'bad' : (isMed ? 'warn' : 'info');
+    const riskLbl = isHigh ? t('High Risk') : (isMed ? t('Medium Risk') : t('Low Risk'));
+    const rem = req.remaining_s != null ? `${Math.max(0, Math.ceil(req.remaining_s))}s` : '';
+    let preview = '';
+    if (req.details && typeof req.details === 'object') {
+      if (req.details.command) {
+        preview = (req.details.cwd ? `[cwd: ${req.details.cwd}]\n` : '') + req.details.command;
+      } else if (req.details.path) {
+        preview = req.details.path + (req.details.preview ? `\n\n${req.details.preview}` : '');
+      } else {
+        try { preview = JSON.stringify(req.details, null, 2); } catch (_) { preview = String(req.details); }
+      }
+    } else if (req.details) {
+      preview = String(req.details);
+    }
+
+    return `
+      <div class="bridge-approval-card ${isHigh ? 'risk-high' : ''}">
+        <div class="bridge-approval-head">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <code data-no-i18n>${esc(tool)}</code>
+            <span class="badge ${riskCls}">${esc(riskLbl)}</span>
+            ${req.actor ? `<span class="tag" data-no-i18n>${esc(req.actor)}</span>` : ''}
+          </div>
+          <span class="mono" data-no-i18n>${esc(rem)}</span>
+        </div>
+        ${req.summary ? `<div style="font-size:13px;color:var(--text)">${esc(req.summary)}</div>` : ''}
+        ${preview ? `<pre class="bridge-code-preview" data-no-i18n>${esc(preview)}</pre>` : ''}
+        <div class="bridge-approval-acts">
+          <button type="button" class="mini" onclick="bridgeDecideApproval('${esc(req.id)}','approve',0)">${esc(t('Approve'))}</button>
+          <button type="button" class="ghost mini" onclick="bridgeDecideApproval('${esc(req.id)}','approve',15)">${esc(t('Approve + 15m'))}</button>
+          <button type="button" class="danger mini" onclick="bridgeDecideApproval('${esc(req.id)}','reject',0)">${esc(t('Reject'))}</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function _bridgeRenderTasks(data) {
+  const tasks = (data && Array.isArray(data.tasks)) ? data.tasks : [];
+  const badge = $('bridgeTasksCountBadge');
+  if (badge) {
+    const pendingCnt = tasks.filter((x) => x.status === 'pending' || x.status === 'in_progress').length;
+    badge.className = 'badge ' + (pendingCnt > 0 ? 'info' : 'mute');
+    badge.textContent = tasks.length > 0 ? `${tasks.length} (${pendingCnt} ${t('Pending')})` : t('0 tasks');
+  }
+
+  const el = $('bridgeTasksList');
+  if (!el) return;
+  if (!tasks.length) {
+    el.innerHTML = `<div class="empty">${esc(t('No agent tasks in inbox.'))}</div>`;
+    return;
+  }
+
+  el.innerHTML = tasks.slice(0, 20).map((tk) => {
+    const st = tk.status || 'pending';
+    const stCls = st === 'done' ? 'ok' : (st === 'failed' || st === 'cancelled' ? 'bad' : 'warn');
+    const stLbl = st === 'done' ? t('Done') : (st === 'failed' ? t('Failed') : t('Pending'));
+    const noteId = 'btNote_' + esc(tk.id);
+    const actionable = (st === 'pending' || st === 'in_progress');
+    return `
+      <div class="bridge-task-card">
+        <div class="bridge-approval-head">
+          <span class="bridge-list-title">${esc(tk.title || tk.id)}</span>
+          <span class="badge ${stCls}">${esc(stLbl)}</span>
+        </div>
+        ${tk.instructions ? `<div style="font-size:12.5px;color:var(--muted);white-space:pre-wrap">${esc(tk.instructions)}</div>` : ''}
+        <div class="bridge-list-sub" data-no-i18n>
+          ${tk.target_agent ? `Agent: ${esc(tk.target_agent)} · ` : ''}${tk.workspace_dir ? `${esc(tk.workspace_dir)} · ` : ''}${_bridgeFormatTime(tk.created_at)}
+        </div>
+        ${tk.result ? `<pre class="bridge-code-preview" data-no-i18n>${esc(tk.result)}</pre>` : ''}
+        ${actionable ? `
+          <div class="bridge-task-foot">
+            <input type="text" id="${noteId}" placeholder="${esc(t('Result note (optional)'))}" autocomplete="off">
+            <button type="button" class="mini" onclick="bridgeUpdateTask('${esc(tk.id)}','done','${noteId}')">${esc(t('Mark Done'))}</button>
+            <button type="button" class="danger mini" onclick="bridgeUpdateTask('${esc(tk.id)}','failed','${noteId}')">${esc(t('Mark Failed'))}</button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function _bridgeRenderAudit(data) {
+  const entries = (data && Array.isArray(data.entries)) ? data.entries : [];
+  const tbody = $('bridgeAuditBody');
+  if (!tbody) return;
+  if (!entries.length) {
+    tbody.innerHTML = `<tr><td colspan="4" class="empty">${esc(t('No audit events yet.'))}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = entries.slice(0, 60).map((e) => {
+    const st = String(e.status || '');
+    const stCls = (st === 'ok' || st === 'approved') ? 'ok'
+      : (st === 'rejected' || st === 'blocked' || st === 'error' || st === 'denied' ? 'bad' : 'mute');
+    let target = '';
+    if (e.detail && typeof e.detail === 'object') {
+      target = e.detail.path || e.detail.command || e.detail.dir || e.detail.title || e.detail.reason || '';
+    } else if (e.detail) {
+      target = String(e.detail);
+    }
+    return `
+      <tr>
+        <td class="mono" style="white-space:nowrap" data-no-i18n>${esc(_bridgeFormatTime(e.ts))}</td>
+        <td><code data-no-i18n>${esc(e.tool || e.event || '—')}</code></td>
+        <td class="mono ellip" title="${esc(target)}" data-no-i18n>${esc(target || '—')}</td>
+        <td><span class="badge ${stCls}" data-no-i18n>${esc(st || '—')}</span></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function loadBridgeStatus() {
+  try {
+    const s = await api('/admin/bridge/status');
+    _bridgeRenderStatus(s);
+    return s;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function loadBridgeApprovals() {
+  try {
+    const d = await api('/admin/bridge/approvals');
+    _bridgeRenderApprovals(d);
+  } catch (e) {}
+}
+
+async function loadBridgeTasks() {
+  try {
+    const d = await api('/admin/bridge/tasks');
+    _bridgeRenderTasks(d);
+  } catch (e) {}
+}
+
+async function loadBridgeAudit() {
+  try {
+    const d = await api('/admin/bridge/audit?limit=80');
+    _bridgeRenderAudit(d);
+  } catch (e) {}
+}
+
+async function loadBridgeAll(manual) {
+  await Promise.all([
+    loadBridgeStatus(),
+    loadBridgeApprovals(),
+    loadBridgeTasks(),
+    loadBridgeAudit(),
+  ]);
+  if (manual) toast('Refreshed', 'ok');
+}
+
+async function bridgeSaveConfig(patch, okMsg) {
+  try {
+    const res = await api('/admin/bridge/config', {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    });
+    _bridgeRenderStatus(res);
+    if (okMsg !== false) toast(t(okMsg || 'Bridge settings saved'), 'ok');
+    return res;
+  } catch (e) {
+    toast(e.message, 'bad');
+    await loadBridgeStatus();
+    return null;
+  }
+}
+
+async function bridgeToggleEnabled(enabled) {
+  await bridgeSaveConfig({ enabled: !!enabled });
+}
+
+async function bridgeSavePermissions() {
+  const permissions = {
+    read_files: !!($('bridgePermRead') && $('bridgePermRead').checked),
+    write_files: !!($('bridgePermWrite') && $('bridgePermWrite').checked),
+    run_commands: !!($('bridgePermExec') && $('bridgePermExec').checked),
+    agent_inbox: !!($('bridgePermInbox') && $('bridgePermInbox').checked),
+  };
+  await bridgeSaveConfig({ permissions });
+}
+
+async function bridgeAddFolder() {
+  const inp = $('bridgeFolderInput');
+  const dir = (inp ? inp.value : '').trim();
+  if (!dir) return;
+  const res = await bridgeSaveConfig({ add_dir: dir }, 'Folder added');
+  if (res && inp) inp.value = '';
+}
+
+async function bridgeRemoveFolder(dir) {
+  await bridgeSaveConfig({ remove_dir: dir }, 'Folder removed');
+}
+
+async function bridgeRemoveFolderByIdx(idx) {
+  const dirs = (_bridgeStatus && Array.isArray(_bridgeStatus.allowed_dirs)) ? _bridgeStatus.allowed_dirs : [];
+  if (idx < 0 || idx >= dirs.length) return;
+  await bridgeRemoveFolder(dirs[idx]);
+}
+
+async function bridgeSetPin() {
+  const inp = $('bridgeApprovalPin');
+  const pin = (inp ? inp.value : '').trim();
+  if (pin.length < 4) {
+    toast('PIN must be at least 4 characters', 'warn');
+    return;
+  }
+  const res = await bridgeSaveConfig({ approval_pin: pin }, 'Approval PIN updated');
+  if (res && inp) inp.value = '';
+}
+
+async function bridgeCreateToken() {
+  const inp = $('bridgeTokenName');
+  const name = (inp ? inp.value : '').trim() || 'Muse Connector';
+  const btn = $('btnBridgeGenToken');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await api('/admin/bridge/tokens', {
+      method: 'POST',
+      body: JSON.stringify({ name }),
+    });
+    _bridgeLastPlainToken = res.token || '';
+    if ($('bridgeNewTokenVal')) $('bridgeNewTokenVal').value = _bridgeLastPlainToken;
+    if ($('bridgeNewTokenBox')) $('bridgeNewTokenBox').style.display = 'block';
+    if (inp) inp.value = '';
+    toast(t('Bridge token created'), 'ok');
+    await loadBridgeStatus();
+  } catch (e) {
+    toast(e.message, 'bad');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function bridgeDismissNewToken() {
+  _bridgeLastPlainToken = '';
+  if ($('bridgeNewTokenVal')) $('bridgeNewTokenVal').value = '';
+  if ($('bridgeNewTokenBox')) $('bridgeNewTokenBox').style.display = 'none';
+}
+
+async function bridgeCopyConnectorPrompt() {
+  const url = ($('bridgeEndpointUrl') ? $('bridgeEndpointUrl').value.trim() : '') || (location.origin + '/mcp/bridge');
+  const tok = _bridgeLastPlainToken || ($('bridgeNewTokenVal') ? $('bridgeNewTokenVal').value.trim() : '');
+  const promptText = [
+    'Connect to my local PC Bridge MCP server with these Custom Connector details:',
+    `- Server URL: ${url}`,
+    `- Auth Header: Authorization: Bearer ${tok || '<YOUR_BRIDGE_TOKEN>'}`,
+    '- Transport: Streamable HTTP (JSON-RPC 2.0)',
+    '',
+    'Once connected, call `list_allowed_dirs` first to inspect the folders I have shared with you.',
+  ].join('\n');
+  try {
+    await navigator.clipboard.writeText(promptText);
+    toast(t('Muse Custom Connector prompt copied'), 'ok');
+  } catch (_) {
+    await copyText(promptText);
+  }
+}
+
+async function bridgeRevokeToken(tokenId) {
+  try {
+    await api('/admin/bridge/tokens/' + encodeURIComponent(tokenId), { method: 'DELETE' });
+    toast(t('Bridge token revoked'), 'ok');
+    await loadBridgeStatus();
+  } catch (e) {
+    toast(e.message, 'bad');
+  }
+}
+
+async function bridgeStartTunnel() {
+  const btn = $('btnBridgeTunnelStart');
+  if (btn) { btn.disabled = true; btn.textContent = t('Starting…'); }
+  try {
+    await api('/admin/bridge/tunnel/start', { method: 'POST' });
+    toast(t('Tunnel started'), 'ok');
+    await loadBridgeStatus();
+  } catch (e) {
+    toast(e.message, 'bad');
+    await loadBridgeStatus();
+  } finally {
+    if (btn) btn.textContent = t('Start Tunnel');
+  }
+}
+
+async function bridgeStopTunnel() {
+  const btn = $('btnBridgeTunnelStop');
+  if (btn) { btn.disabled = true; btn.textContent = t('Stopping…'); }
+  try {
+    await api('/admin/bridge/tunnel/stop', { method: 'POST' });
+    toast(t('Tunnel stopped'), 'ok');
+    await loadBridgeStatus();
+  } catch (e) {
+    toast(e.message, 'bad');
+    await loadBridgeStatus();
+  } finally {
+    if (btn) btn.textContent = t('Stop Tunnel');
+  }
+}
+
+async function bridgeInstallCloudflared() {
+  const btn = $('btnBridgeInstallCf');
+  if (btn) { btn.disabled = true; btn.textContent = t('Installing…'); }
+  try {
+    await api('/admin/bridge/tunnel/install', { method: 'POST' });
+    toast(t('cloudflared installed'), 'ok');
+    await loadBridgeStatus();
+  } catch (e) {
+    toast(e.message, 'bad');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = t('Install cloudflared'); }
+  }
+}
+
+async function bridgeKillSwitch() {
+  try {
+    await api('/admin/bridge/kill', { method: 'POST' });
+    toast(t('L1 Emergency Stop triggered — Bridge disabled and pending requests rejected'), 'warn');
+    await loadBridgeAll(false);
+  } catch (e) {
+    toast(e.message, 'bad');
+  }
+}
+
+async function bridgeDecideApproval(reqId, decision, timedGrantMinutes) {
+  try {
+    await api('/admin/bridge/approvals/' + encodeURIComponent(reqId) + '/decide', {
+      method: 'POST',
+      body: JSON.stringify({
+        decision,
+        timed_grant_minutes: Number(timedGrantMinutes) || 0,
+      }),
+    });
+    const msg = decision === 'reject'
+      ? 'Request rejected'
+      : (timedGrantMinutes > 0 ? 'Request approved (+15m session)' : 'Request approved');
+    toast(t(msg), decision === 'reject' ? 'warn' : 'ok');
+    await Promise.all([loadBridgeStatus(), loadBridgeApprovals(), loadBridgeAudit()]);
+  } catch (e) {
+    toast(e.message, 'bad');
+  }
+}
+
+async function bridgeUpdateTask(taskId, status, noteInputId) {
+  const inp = $(noteInputId);
+  const result = inp ? inp.value.trim() : '';
+  try {
+    await api('/admin/bridge/tasks/' + encodeURIComponent(taskId), {
+      method: 'PATCH',
+      body: JSON.stringify({ status, result }),
+    });
+    toast(t('Task updated'), 'ok');
+    await Promise.all([loadBridgeTasks(), loadBridgeAudit()]);
+  } catch (e) {
+    toast(e.message, 'bad');
+  }
+}
+
+(function initBridgeTab() {
+  const btn = document.querySelector('nav.tabs button[data-t="bridge"]');
+  if (btn) {
+    btn.addEventListener('click', () => {
+      loadBridgeAll(false);
+    });
+  }
+  if (_bridgeIsTabActive()) {
+    loadBridgeAll(false);
+  } else if (KEY) {
+    loadBridgeStatus();
+  }
+  if (!_bridgePollTimer) {
+    _bridgePollTimer = setInterval(() => {
+      if (authOK === false) return;
+      if (_bridgeIsTabActive()) {
+        loadBridgeAll(false);
+      } else if (KEY) {
+        loadBridgeStatus();
+      }
+    }, 5000);
+  }
+})();
 
 
 let _notifiedSha = localStorage.getItem('muse2api_notified_sha') || '';

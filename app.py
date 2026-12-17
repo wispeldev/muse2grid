@@ -41,6 +41,7 @@ from generation_timing import QueuePolicy, QueueSettings, TaskTiming
 from proxy import normalize_server, request_proxy_context, split_proxy_url
 from thumbnails import (VIDEO_FORMATS, ThumbnailUnavailable, clear_thumbnail,
                         source_version, video_thumbnail)
+from pc_bridge import bridge_shutdown, create_bridge_router
 
 import sys
 log = logging.getLogger("muse2grid")
@@ -388,6 +389,9 @@ def auth(authorization: str | None = Header(default=None),
     if not token or token != CFG.api_key:
         raise HTTPException(401, "Invalid or missing API key (provide x-api-key or Authorization: Bearer)")
     return True
+
+
+app.include_router(create_bridge_router(CFG, auth))
 
 
 # ------------------------- -------------------------
@@ -3836,4 +3840,5 @@ async def _startup():
 
 @app.on_event("shutdown")
 def _shutdown():
+    bridge_shutdown()
     engine.stop()

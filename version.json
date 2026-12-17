@@ -1,11 +1,11 @@
 {
-  "version": "2.1.0",
-  "updated_at": "2026-12-12",
+  "version": "2.2.0",
+  "updated_at": "2026-12-17",
   "repo": "https://github.com/wispeldev/muse2grid",
   "highlights": [
-    "2.1.0: One-click 'Open in Chrome' (isolated profile + pre-loaded cookies & proxy), video thumbnail card lightbox capture + '...' -> Save fallback, 100-item MCP batch queue (150s default wait), and full EN / TR / 简体中文 support."
+    "2.2.0: PC Bridge (Two-Way Remote Muse Connector) with Streamable HTTP MCP (/mcp/bridge), 1-click Cloudflare Quick Tunnel, strict folder/secret sandbox, live & mobile PIN /approval page, L1 Emergency Kill Switch, Agent Task Inbox, Cross-Account Session Handoff (save_handoff / load_handoff), and full EN / TR / 简体中文 UI."
   ],
   "highlights_en": [
-    "2.1.0: One-click 'Open in Chrome' (isolated profile + pre-loaded cookies & proxy), video thumbnail card lightbox capture + '...' -> Save fallback, 100-item MCP batch queue (150s default wait), and full EN / TR / 简体中文 support."
+    "2.2.0: PC Bridge (Two-Way Remote Muse Connector) with Streamable HTTP MCP (/mcp/bridge), 1-click Cloudflare Quick Tunnel, strict folder/secret sandbox, live & mobile PIN /approval page, L1 Emergency Kill Switch, Agent Task Inbox, Cross-Account Session Handoff (save_handoff / load_handoff), and full EN / TR / 简体中文 UI."
   ]
 }
