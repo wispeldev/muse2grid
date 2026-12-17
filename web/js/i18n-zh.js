@@ -576,6 +576,21 @@ const I18N_ZH = {
   "Prompt sending not confirmed, generation stopped": "提示词发送未确认，已停止生成",
   "Timed out waiting for generation, no new result appeared": "等待生成超时，未产生新结果",
   "Generated but the file could not be retrieved": "已生成但未能获取文件",
+  "Generating...": "生成中...",
+  "Submitting image task; polling status while generating...": "正在提交图像任务；生成过程中持续轮询状态...",
+  "Generated successfully": "生成成功",
+  "Generation failed": "生成失败",
+  "Failed to create task": "创建任务失败",
+  "Weekly reset": "每周重置",
+  "Update available": "有可用更新",
+  "Up to date": "已是最新",
+  "Update from GitHub and restart": "从 GitHub 更新并重启",
+  "Check version and repository updates": "检查版本与仓库更新",
+  "Language": "语言",
+  "Main navigation": "主导航",
+  "Check now": "立即检查",
+  "Start tunnel to generate https://*.trycloudflare.com/mcp/bridge": "启动隧道以生成 https://*.trycloudflare.com/mcp/bridge",
+  "Enable tunnel and remote approval to get URL": "启用隧道和远程审批以获取 URL",
 };
 
 const I18N_ZH_HTML = {

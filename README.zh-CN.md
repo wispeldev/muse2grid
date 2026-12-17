@@ -12,7 +12,7 @@
 </p>
 
 <p>
-  🌐 <a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a> · <strong>简体中文</strong>
+  🌐 <a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a> · <strong>简体中文</strong> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a>
 </p>
 
 <p>
@@ -86,7 +86,7 @@
 ### 为什么选择 Muse2Grid？
 - **大幅节省 IDE / Agent Token：** 将批量代码、研究、生图、生视频与文件生成卸载到你的 Muse 账号池；产物直接写入本地磁盘并自动校验，避免撑爆主 Agent 上下文。
 - **真正 6 路并发与安全配额保护：** 支持 6 个账号同时并发执行，内置冷却轮换、**5%–100% 安全配额保护**（默认 80%）以及每账号独立 **25–30 分钟随机保活**。
-- **极简原生控制：** 附带暗黑 Obsidian 风格 Web 控制台（支持 **English, Türkçe & 简体中文**）以及约 300 KB 的原生 **Rust** Windows 托盘控制器（停止时 **0 MB Chrome 内存占用**）。
+- **极简原生控制：** 附带暗黑 Obsidian 风格 6 语言 Web 控制台（支持 **English, Türkçe, 简体中文, 日本語, 한국어 & Español**）以及约 300 KB 的原生 **Rust** Windows 托盘控制器（停止时 **0 MB Chrome 内存占用**）。
 
 ```mermaid
 flowchart LR

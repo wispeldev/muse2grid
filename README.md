@@ -12,7 +12,7 @@
 </p>
 
 <p>
-  🌐 <strong>English</strong> · <a href="README.tr.md">Türkçe</a> · <a href="README.zh-CN.md">简体中文</a>
+  🌐 <strong>English</strong> · <a href="README.tr.md">Türkçe</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a>
 </p>
 
 <p>
@@ -86,7 +86,7 @@
 ### Why Muse2Grid?
 - **Save IDE / Agent Tokens:** Offload bulk code generation, research, image/video creation, and file synthesis to your own Muse account pool — outputs are written directly to disk so your main agent stays lean.
 - **True 6x Parallelism & Safe Quota Guard:** Run up to 6 Muse accounts simultaneously with automatic cooldown rotation, **5%–100% Safe Quota Guard** (default 80%), and randomized **25–30 min** keep-alive.
-- **Zero-Clutter Native Control:** Includes an Obsidian-themed Web Console (English, Türkçe & 简体中文) and a ~300 KB native **Rust** Windows system tray controller (0 MB Chrome RAM when stopped).
+- **Zero-Clutter Native Control:** Includes an Obsidian-themed 6-language Web Console (English, Türkçe, 简体中文, 日本語, 한국어 & Español) and a ~300 KB native **Rust** Windows system tray controller (0 MB Chrome RAM when stopped).
 
 ```mermaid
 flowchart LR

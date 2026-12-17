@@ -12,7 +12,7 @@
 </p>
 
 <p>
-  🌐 <a href="README.md">English</a> · <strong>Türkçe</strong> · <a href="README.zh-CN.md">简体中文</a>
+  🌐 <a href="README.md">English</a> · <strong>Türkçe</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a>
 </p>
 
 <p>
@@ -86,7 +86,7 @@
 ### Neden Muse2Grid?
 - **IDE / Ajan Token Tasarrufu:** Toplu kod üretimi, araştırma, görsel/video ve belge üretimini kendi Muse hesap havuzuna devreder — çıktılar doğrudan diske yazıldığı için ana ajanın bağlamı (context) şişmez.
 - **Gerçek 6x Paralellik & Güvenli Kota Koruması:** Otomatik soğuma (cooldown) rotasyonu, **%5–%100 Güvenli Kota Koruması** (varsayılan %80) ve her hesap için bağımsız **rastgele 25–30 dk** oturum koruma (keep-alive) ile 6 hesabı eşzamanlı çalıştırır.
-- **Sıfır Kalabalık, Yerel Kontrol:** Obsidian temalı Web Paneli (**English, Türkçe & 简体中文**) ve ~300 KB native **Rust** Windows sistem tepsisi (kapatıldığında **0 MB Chrome RAM**).
+- **Sıfır Kalabalık, Yerel Kontrol:** Obsidian temalı 6 dilli Web Paneli (**English, Türkçe, 简体中文, 日本語, 한국어 & Español**) ve ~300 KB native **Rust** Windows sistem tepsisi (kapatıldığında **0 MB Chrome RAM**).
 
 ```mermaid
 flowchart LR

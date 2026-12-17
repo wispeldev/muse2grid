@@ -1,15 +1,16 @@
-/* ================= UI Language (EN / TR / ZH) ================= */
+/* ================= UI Language (EN / TR / ZH / JA / KO / ES) ================= */
 const LANG_KEY = 'muse2api_lang';
+const SUPPORTED_LANGS = ['en', 'tr', 'zh', 'ja', 'ko', 'es'];
 const LANG = (() => {
   try {
     const v = localStorage.getItem(LANG_KEY);
-    if (v === 'en' || v === 'tr' || v === 'zh') return v;
+    if (SUPPORTED_LANGS.includes(v)) return v;
   } catch (e) {}
   return 'en';
 })();
 
 function setLang(lang) {
-  const target = (lang === 'tr' || lang === 'zh') ? lang : 'en';
+  const target = SUPPORTED_LANGS.includes(lang) ? lang : 'en';
   try { localStorage.setItem(LANG_KEY, target); } catch (e) {}
   location.reload();
 }
@@ -27,6 +28,27 @@ function _activeDict() {
       dict: I18N_ZH,
       patterns: typeof I18N_ZH_PATTERNS !== 'undefined' ? I18N_ZH_PATTERNS : null,
       html: typeof I18N_ZH_HTML !== 'undefined' ? I18N_ZH_HTML : null,
+    };
+  }
+  if (LANG === 'ja' && typeof I18N_JA !== 'undefined') {
+    return {
+      dict: I18N_JA,
+      patterns: typeof I18N_JA_PATTERNS !== 'undefined' ? I18N_JA_PATTERNS : null,
+      html: typeof I18N_JA_HTML !== 'undefined' ? I18N_JA_HTML : null,
+    };
+  }
+  if (LANG === 'ko' && typeof I18N_KO !== 'undefined') {
+    return {
+      dict: I18N_KO,
+      patterns: typeof I18N_KO_PATTERNS !== 'undefined' ? I18N_KO_PATTERNS : null,
+      html: typeof I18N_KO_HTML !== 'undefined' ? I18N_KO_HTML : null,
+    };
+  }
+  if (LANG === 'es' && typeof I18N_ES !== 'undefined') {
+    return {
+      dict: I18N_ES,
+      patterns: typeof I18N_ES_PATTERNS !== 'undefined' ? I18N_ES_PATTERNS : null,
+      html: typeof I18N_ES_HTML !== 'undefined' ? I18N_ES_HTML : null,
     };
   }
   return null;

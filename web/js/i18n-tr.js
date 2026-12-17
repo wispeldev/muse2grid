@@ -575,6 +575,21 @@ const I18N_TR = {
   "Prompt sending not confirmed, generation stopped": "Prompt gönderimi doğrulanamadı",
   "Timed out waiting for generation, no new result appeared": "Üretim zaman aşımına uğradı, yeni sonuç gelmedi",
   "Generated but the file could not be retrieved": "Üretildi ancak dosya indirilemedi",
+  "Generating...": "Üretiliyor...",
+  "Submitting image task; polling status while generating...": "Görsel görevi gönderiliyor; üretim sürerken durum sorgulanıyor...",
+  "Generated successfully": "Başarıyla üretildi",
+  "Generation failed": "Üretim başarısız",
+  "Failed to create task": "Görev oluşturulamadı",
+  "Weekly reset": "Haftalık yenileme",
+  "Update available": "Güncelleme mevcut",
+  "Up to date": "Güncel",
+  "Update from GitHub and restart": "GitHub'dan güncelle ve yeniden başlat",
+  "Check version and repository updates": "Sürüm ve depo güncellemelerini kontrol et",
+  "Language": "Dil",
+  "Main navigation": "Ana gezinme",
+  "Check now": "Şimdi kontrol et",
+  "Start tunnel to generate https://*.trycloudflare.com/mcp/bridge": "https://*.trycloudflare.com/mcp/bridge adresi üretmek için tüneli başlatın",
+  "Enable tunnel and remote approval to get URL": "URL almak için tüneli ve uzaktan onayı etkinleştirin",
 };
 
 const I18N_TR_HTML = {
