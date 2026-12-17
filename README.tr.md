@@ -1,20 +1,92 @@
-# Muse2Grid
+<div align="center">
 
-🌐 [English](README.md) · **Türkçe** · [简体中文](README.zh-CN.md)
+<img src="docs/muse2grid-logo.jpg" alt="Muse2Grid Logo" width="112" />
 
-[![Version](https://img.shields.io/badge/version-v2.2.0-6366f1?style=flat-square)](https://github.com/wispeldev/muse2grid/releases)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![Rust](https://img.shields.io/badge/Rust-Tray%20App-dea584?style=flat-square&logo=rust&logoColor=black)](tray_rs/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-OpenAI%20API-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![MCP](https://img.shields.io/badge/MCP-6x%20Parallel-10b981?style=flat-square)](https://modelcontextprotocol.io/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
+<h1>Muse2Grid</h1>
 
-**[muse.ai](https://muse.ai/) için Çoklu Hesaplı MCP Sunucusu, OpenAI Uyumlu Yerel API ve Web Yönetim Paneli** — Antigravity, Cursor veya Claude Code'daki ağır kod, araştırma, dosya üretimi, görsel düzenleme ve video işlerini aynı anda **6 paralel Muse işçisine** devretmek için geliştirildi.
+<p><strong><a href="https://muse.ai/">muse.ai</a> için Çift Yönlü Çoklu Hesap MCP Sunucusu, OpenAI Uyumlu Yerel API ve Uzak PC Bridge</strong></p>
+
+<p>
+  <strong>Giden Yön:</strong> Antigravity, Cursor veya Claude Code'daki ağır kod, araştırma, görsel düzenleme, video ve dosya işlerini aynı anda <strong>6 paralel Muse işçisine</strong> devret.<br />
+  <strong>Gelen Yön:</strong> Web veya mobil <code>muse.ai</code> oturumunu tek tık Cloudflare Quick Tunnel, klasör koruması ve PIN'li canlı onay ile kendi bilgisayarına bağla.
+</p>
+
+<p>
+  🌐 <a href="README.md">English</a> · <strong>Türkçe</strong> · <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p>
+  <a href="https://github.com/wispeldev/muse2grid/releases/latest">Son Sürüm</a> ·
+  <a href="#hızlı-kurulum">Hızlı Başlangıç</a> ·
+  <a href="#pc-bridge--çift-yönlü-uzak-muse-bağlayıcısı">PC Bridge</a> ·
+  <a href="#sss">SSS</a> ·
+  <a href="CHANGELOG.md">Değişiklik Geçmişi</a>
+</p>
+
+<p>
+  <a href="https://github.com/wispeldev/muse2grid/releases"><img src="https://img.shields.io/github/v/release/wispeldev/muse2grid?style=flat-square&color=6366f1" alt="Son Sürüm" /></a>
+  <a href="https://github.com/wispeldev/muse2grid/stargazers"><img src="https://img.shields.io/github/stars/wispeldev/muse2grid?style=flat-square&color=f59e0b" alt="GitHub Yıldızları" /></a>
+  <a href="https://github.com/wispeldev/muse2grid/releases"><img src="https://img.shields.io/github/downloads/wispeldev/muse2grid/total?style=flat-square&color=10b981" alt="Toplam İndirme" /></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" /></a>
+  <a href="tray_rs/"><img src="https://img.shields.io/badge/Rust-Tray%20App-dea584?style=flat-square&logo=rust&logoColor=black" alt="Rust Tepsi Uygulaması" /></a>
+  <a href="https://modelcontextprotocol.io/"><img src="https://img.shields.io/badge/MCP-6x%20Parallel-10b981?style=flat-square" alt="MCP 6x Paralel" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square" alt="MIT Lisansı" /></a>
+</p>
+
+</div>
+
+![Muse2Grid Banner](docs/muse2grid-banner.jpg)
+
+## Güvenlik ve Gizlilik Sınırları
+
+- **%100 Yerel / Sıfır Aracı Sunucu:** Tamamen kendi bilgisayarında (`127.0.0.1:18610`) kendi Muse hesaplarınla çalışır — üçüncü parti SaaS sunucusu, telemetri veya oturum aktarımı yoktur.
+- **Katı Gizli Dosya ve Klasör Koruması (Sandbox):** PC Bridge yalnızca açıkça izin verdiğin klasörlere (`allowed_dirs`) erişir; üst dizin kaçışı (`../`) ve hassas dosyalar (`.env`, `accounts.json`, `pc_bridge.json`, `bridge_handoffs.json`, SSH anahtarları, `.pem`/`.key`, `*cookie*`) çekirdek seviyesinde engellenir.
+- **Canlı ve Mobil PIN'li `/approval` + L1 Acil Durdurma:** Her `write_file`, `run_command` ve `dispatch_agent_task` isteği Web Panelinde veya PIN korumalı mobil `/approval` sayfasında gerçek zamanlı onay bekler; tek tık **L1 Emergency Stop** ile tüm bağlantılar anında kesilir.
+- **Açık Kaynak MIT + GitHub Actions SHA-256 & VirusTotal:** `muse2grid_tray.exe` her sürümde [`tray_rs/`](tray_rs/) kaynak kodundan GitHub Actions üzerinde şeffaf biçimde derlenir; `SHA256SUMS.txt` ve VirusTotal tarama bağlantısı sürüm notlarında paylaşılır.
+
+---
+
+## Arayüz Önizlemesi
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="docs/preview-pool.png"><img src="docs/preview-pool.png" alt="Hesap Havuzu" width="100%" /></a><br />
+      <sub><strong>Hesap Havuzu</strong> — Canlı oturumlar, Güvenli Kota Koruması, Soğuma ve 30/30 VIP rezervi</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/preview-bridge.png"><img src="docs/preview-bridge.png" alt="PC Bridge" width="100%" /></a><br />
+      <sub><strong>PC Bridge</strong> — Cloudflare Quick Tunnel, izole tokenlar ve canlı onay kuyruğu</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/preview-playground.png"><img src="docs/preview-playground.png" alt="API Test Alanı" width="100%" /></a><br />
+      <sub><strong>API Test Alanı</strong> — Sohbet, Görsel ve Video uç noktalarını havuzun üzerinden canlı dene</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="docs/preview-tasks.png"><img src="docs/preview-tasks.png" alt="Kuyruk ve Görevler" width="100%" /></a><br />
+      <sub><strong>Kuyruk ve Görevler</strong> — Canlı paralel kuyruk şeridi ve aranabilir görev geçmişi</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/preview-media.png"><img src="docs/preview-media.png" alt="Medya ve Dosyalar" width="100%" /></a><br />
+      <sub><strong>Medya ve Dosyalar</strong> — Kaydedilen görsel, video ve Muse çalışma dosyaları galerisi</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/preview-approval-mobile.png"><img src="docs/preview-approval-mobile.png" alt="Mobil /approval" height="240" /></a><br />
+      <sub><strong>Mobil <code>/approval</code></strong> — PIN korumalı telefon onayı ve L1 Acil Durdurma</sub>
+    </td>
+  </tr>
+</table>
+
+> *Yukarıdaki tüm ekran görüntüleri %100 anonimleştirilmiş demo verileriyle (`example.com` hesapları, örnek klasör yolları ve sahte tünel adresleri) alınmıştır.*
+
+---
 
 ### Neden Muse2Grid?
 - **IDE / Ajan Token Tasarrufu:** Toplu kod üretimi, araştırma, görsel/video ve belge üretimini kendi Muse hesap havuzuna devreder — çıktılar doğrudan diske yazıldığı için ana ajanın bağlamı (context) şişmez.
 - **Gerçek 6x Paralellik & Güvenli Kota Koruması:** Otomatik soğuma (cooldown) rotasyonu, **%5–%100 Güvenli Kota Koruması** (varsayılan %80) ve her hesap için bağımsız **rastgele 25–30 dk** oturum koruma (keep-alive) ile 6 hesabı eşzamanlı çalıştırır.
-- **Sıfır Kalabalık, Yerel Kontrol:** Obsidian temalı Web Paneli (**English / Türkçe / 简体中文**) ve ~300 KB native **Rust** Windows sistem tepsisi (kapatıldığında **0 MB Chrome RAM**).
+- **Sıfır Kalabalık, Yerel Kontrol:** Obsidian temalı Web Paneli (**English, Türkçe & 简体中文**) ve ~300 KB native **Rust** Windows sistem tepsisi (kapatıldığında **0 MB Chrome RAM**).
 
 ```mermaid
 flowchart LR
@@ -23,8 +95,6 @@ flowchart LR
     C --> D["muse.ai<br/>(Sohbet · Görsel · Video · Dosya)"]
     B -->|"Doğrudan Diske Yazım +<br/>syntax_ok Özeti"| E["Proje Klasörün"]
 ```
-
-![Muse2Grid Hesap Havuzu](docs/preview-pool.png)
 
 ---
 
@@ -139,8 +209,6 @@ Kurulum scripti `.venv` oluşturur, bağımlılıkları kurar ve güçlü rastge
 
 ### Web Paneli & Adım Adım Kullanım
 
-![Muse2Grid API Test Alanı](docs/preview-playground.png)
-
 #### 1. Sunucuyu Başlat
 - **Windows Sistem Tepsisi (Terminalsiz):** [GitHub Releases](https://github.com/wispeldev/muse2grid/releases) sayfasından `muse2grid_tray.exe` dosyasını indirip `muse2grid/` klasörüne koy ve çift tıkla. Görev çubuğundaki koyu **M** ikonuna tıkla:
   - `1) Start in Background (Low RAM)` — Chrome'u gizli modda sessizce başlatır.
@@ -187,6 +255,21 @@ Kurulum scripti `.venv` oluşturur, bağımlılıkları kurar ve güçlü rastge
   Get-FileHash .\muse2grid_tray.exe -Algorithm SHA256
   ```
 - **SmartScreen Notu:** `muse2grid_tray.exe` imzasız açık kaynak bir Rust uygulaması olduğu için Windows SmartScreen ilk açılışta uyarı gösterebilir. SHA-256 özetini sürüm notlarıyla karşılaştırabilir veya `cd tray_rs && cargo build --release --locked` ile kendin derleyebilirsin.
+
+---
+
+## SSS
+
+- **Güvenli Kota Koruması 1B bonus tokenlarımı nasıl koruyor?**
+  Muse2Grid her hesabın haftalık ücretsiz kullanım yüzdesini canlı okur ve eşiğe ulaşıldığında (varsayılan **%80**, %5–%100 arası ayarlanabilir) hesabı otomatik **Soğumaya** alır. Böylece süresiz 1B bonus tokenlar harcanmaz ve haftalık kota yenilendiğinde hesap tekrar aktif havuza döner.
+- **VPN veya hesap bazlı proxy kullanabilir miyim?**
+  Evet. Sistem genelinde VPN kullanabilir (`NO_PROXY` yerel `127.0.0.1` CDP bağlantısını otomatik korur) ya da **Hesap Havuzu → Proxy** üzerinden her hesaba ayrı HTTP/SOCKS5 proxy atayabilirsin.
+- **Windows Defender veya VirusTotal neden bazen `muse2grid_tray.exe` için uyarı veriyor?**
+  `muse2grid_tray.exe` ücretli EV kod imzalama sertifikası olmayan açık kaynak bir Rust ikili dosyasıdır; bu yüzden SmartScreen veya bazı antivirüsler sezgisel uyarı verebilir. Her sürüm GitHub Actions üzerinde şeffaf derlenir (`SHA256SUMS.txt` + VirusTotal raporu), dilersen `cargo build --release --locked` ile kendin derleyebilirsin.
+- **PC Bridge'de Hesaplar Arası Oturum Devri nasıl çalışır?**
+  Uzak Muse hesabı kotaya yaklaştığında `save_handoff` çağırarak proje özetini, sonraki adımları ve aktif dosyaları dahili yerel kayda (`data/bridge_handoffs.json`) kaydeder. Yeni Muse hesabından aynı köprüye bağlanıp `load_handoff` dediğinde çalışma kaldığı yerden anında devam eder.
+- **Muse2Grid macOS ve Linux'ta çalışır mı?**
+  Evet. FastAPI sunucusu, Web Paneli, MCP sunucusu ve PC Bridge `./setup.sh` ve `uvicorn` ile Windows, macOS ve Linux üzerinde doğrudan çalışır. Sadece isteğe bağlı sistem tepsisi sarmalayıcısı (`muse2grid_tray.exe`) Windows'a özeldir.
 
 ---
 

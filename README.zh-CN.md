@@ -1,20 +1,92 @@
-# Muse2Grid
+<div align="center">
 
-🌐 [English](README.md) · [Türkçe](README.tr.md) · **简体中文**
+<img src="docs/muse2grid-logo.jpg" alt="Muse2Grid Logo" width="112" />
 
-[![Version](https://img.shields.io/badge/version-v2.2.0-6366f1?style=flat-square)](https://github.com/wispeldev/muse2grid/releases)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![Rust](https://img.shields.io/badge/Rust-Tray%20App-dea584?style=flat-square&logo=rust&logoColor=black)](tray_rs/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-OpenAI%20API-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![MCP](https://img.shields.io/badge/MCP-6x%20Parallel-10b981?style=flat-square)](https://modelcontextprotocol.io/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
+<h1>Muse2Grid</h1>
 
-**面向 [muse.ai](https://muse.ai/) 的多账号 MCP 服务器、OpenAI 兼容本地 API 与 Web 控制台** —— 专为 Antigravity、Cursor、Claude Code 打造，将繁重的代码生成、联网研究、文档/文件合成、图像编辑与视频任务分流到最多 **6 个并发 Muse 工作节点**。
+<p><strong>面向 <a href="https://muse.ai/">muse.ai</a> 的双向多账号 MCP 服务器、OpenAI 兼容本地 API 与远程 PC Bridge</strong></p>
+
+<p>
+  <strong>出站：</strong>将 Antigravity、Cursor、Claude Code 中的繁重编码、联网研究、图像编辑、视频与文件任务分流到最多 <strong>6 个并发 Muse 工作节点</strong>。<br />
+  <strong>入站：</strong>通过一键 Cloudflare Quick Tunnel、目录沙箱与 PIN 实时审批，将网页端或手机端 <code>muse.ai</code> 反向安全连接到你的本地电脑。
+</p>
+
+<p>
+  🌐 <a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a> · <strong>简体中文</strong>
+</p>
+
+<p>
+  <a href="https://github.com/wispeldev/muse2grid/releases/latest">最新版本</a> ·
+  <a href="#快速安装">快速开始</a> ·
+  <a href="#pc-bridge--双向远程-muse-连接器">PC Bridge</a> ·
+  <a href="#faq-常见问答">常见问答</a> ·
+  <a href="CHANGELOG.md">更新日志</a>
+</p>
+
+<p>
+  <a href="https://github.com/wispeldev/muse2grid/releases"><img src="https://img.shields.io/github/v/release/wispeldev/muse2grid?style=flat-square&color=6366f1" alt="最新版本" /></a>
+  <a href="https://github.com/wispeldev/muse2grid/stargazers"><img src="https://img.shields.io/github/stars/wispeldev/muse2grid?style=flat-square&color=f59e0b" alt="GitHub Stars" /></a>
+  <a href="https://github.com/wispeldev/muse2grid/releases"><img src="https://img.shields.io/github/downloads/wispeldev/muse2grid/total?style=flat-square&color=10b981" alt="总下载量" /></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" /></a>
+  <a href="tray_rs/"><img src="https://img.shields.io/badge/Rust-Tray%20App-dea584?style=flat-square&logo=rust&logoColor=black" alt="Rust 托盘应用" /></a>
+  <a href="https://modelcontextprotocol.io/"><img src="https://img.shields.io/badge/MCP-6x%20Parallel-10b981?style=flat-square" alt="MCP 6x 并发" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square" alt="MIT 许可证" /></a>
+</p>
+
+</div>
+
+![Muse2Grid Banner](docs/muse2grid-banner.jpg)
+
+## 安全与隐私边界
+
+- **100% 本地运行 / 零中转：** 完全运行在你的本地设备（`127.0.0.1:18610`），仅使用你自己的 Muse 账号 —— 无第三方 SaaS 后端、无遥测、无凭证中转。
+- **敏感文件硬拦截与目录沙箱：** PC Bridge 仅允许访问白名单目录（`allowed_dirs`）；路径穿越（`../`）及敏感文件（`.env`、`accounts.json`、`pc_bridge.json`、`bridge_handoffs.json`、SSH 密钥、`.pem`/`.key`、`*cookie*`）在引擎层永久硬拦截。
+- **实时与手机 PIN `/approval` + L1 熔断开关：** 所有 `write_file`、`run_command` 与 `dispatch_agent_task` 请求都会暂停等待控制台或独立 PIN 保护的移动端 `/approval` 页面审批，并配备一键 **L1 Emergency Stop** 紧急熔断。
+- **开源 MIT + GitHub Actions SHA-256 与 VirusTotal：** `muse2grid_tray.exe` 每次发布均由 GitHub Actions 从 [`tray_rs/`](tray_rs/) 透明构建，并附带 `SHA256SUMS.txt` 与 VirusTotal 扫描链接。
+
+---
+
+## 界面预览
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="docs/preview-pool.png"><img src="docs/preview-pool.png" alt="账号池" width="100%" /></a><br />
+      <sub><strong>账号池</strong> — 在线会话、安全配额保护、冷却池与 30/30 VIP 储备</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/preview-bridge.png"><img src="docs/preview-bridge.png" alt="PC Bridge" width="100%" /></a><br />
+      <sub><strong>PC Bridge</strong> — Cloudflare Quick Tunnel、独立令牌与实时审批队列</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/preview-playground.png"><img src="docs/preview-playground.png" alt="API 演练场" width="100%" /></a><br />
+      <sub><strong>API 演练场</strong> — 直接调用本地账号池测试对话、图像与视频接口</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="docs/preview-tasks.png"><img src="docs/preview-tasks.png" alt="队列与任务" width="100%" /></a><br />
+      <sub><strong>队列与任务</strong> — 实时并发队列栏与可检索任务历史</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/preview-media.png"><img src="docs/preview-media.png" alt="媒体与文件" width="100%" /></a><br />
+      <sub><strong>媒体与文件</strong> — 生成图像、视频与工作区文件本地画廊</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/preview-approval-mobile.png"><img src="docs/preview-approval-mobile.png" alt="手机端 /approval" height="240" /></a><br />
+      <sub><strong>手机端 <code>/approval</code></strong> — PIN 保护的远程审批与 L1 熔断开关</sub>
+    </td>
+  </tr>
+</table>
+
+> *以上所有界面截图均使用 100% 匿名化演示数据（`example.com` 示例账号、示例目录路径与模拟隧道地址）。*
+
+---
 
 ### 为什么选择 Muse2Grid？
 - **大幅节省 IDE / Agent Token：** 将批量代码、研究、生图、生视频与文件生成卸载到你的 Muse 账号池；产物直接写入本地磁盘并自动校验，避免撑爆主 Agent 上下文。
 - **真正 6 路并发与安全配额保护：** 支持 6 个账号同时并发执行，内置冷却轮换、**5%–100% 安全配额保护**（默认 80%）以及每账号独立 **25–30 分钟随机保活**。
-- **极简原生控制：** 附带暗黑 Obsidian 风格 Web 控制台（支持 **English / Türkçe / 简体中文**）以及约 300 KB 的原生 **Rust** Windows 托盘控制器（停止时 **0 MB Chrome 内存占用**）。
+- **极简原生控制：** 附带暗黑 Obsidian 风格 Web 控制台（支持 **English, Türkçe & 简体中文**）以及约 300 KB 的原生 **Rust** Windows 托盘控制器（停止时 **0 MB Chrome 内存占用**）。
 
 ```mermaid
 flowchart LR
@@ -23,8 +95,6 @@ flowchart LR
     C --> D["muse.ai<br/>(对话 · 图像 · 视频 · 文件)"]
     B -->|"直写磁盘 +<br/>syntax_ok 摘要"| E["本地项目目录"]
 ```
-
-![Muse2Grid 账号池](docs/preview-pool.png)
 
 ---
 
@@ -139,8 +209,6 @@ cd muse2grid
 
 ### Web 控制台与分步使用
 
-![Muse2Grid API 演练场](docs/preview-playground.png)
-
 #### 1. 启动服务
 - **Windows 系统托盘（无终端窗口）：** 从 [GitHub Releases](https://github.com/wispeldev/muse2grid/releases) 下载 `muse2grid_tray.exe`，放入 `muse2grid/` 目录并双击运行。点击右下角暗色 **M** 图标：
   - `1) Start in Background (Low RAM)` —— 静默启动无头 Chrome，内存占用最低。
@@ -187,6 +255,21 @@ cd muse2grid
   Get-FileHash .\muse2grid_tray.exe -Algorithm SHA256
   ```
 - **SmartScreen 提示：** 由于 `muse2grid_tray.exe` 是未签名的开源 Rust 二进制文件，Windows SmartScreen 首次运行可能弹窗提示。你可以核对 SHA-256，或本地运行 `cd tray_rs && cargo build --release --locked` 自行编译。
+
+---
+
+## FAQ 常见问答
+
+- **安全配额保护如何保护我的 1B 永久赠送 Token？**
+  Muse2Grid 实时读取每个账号的每周免费额度使用率；达到设定阈值（默认 **80%**，可在 5%–100% 间调节）时自动将其移入**冷却中**，避免消耗永久赠送 Token，待周配额重置后自动恢复。
+- **是否支持 VPN 或按账号单独配置代理？**
+  支持。既可直接配合系统 VPN 使用（`NO_PROXY` 会自动排除 `127.0.0.1` 确保本地 CDP 不受影响），也可以在**账号池 → 代理**中为每个账号单独配置 HTTP/SOCKS5 代理。
+- **为什么 Windows Defender 或 VirusTotal 有时会提示 `muse2grid_tray.exe` 风险？**
+  `muse2grid_tray.exe` 是未购买商业 EV 代码签名证书的开源 Rust 可执行文件，因此容易触发 SmartScreen 或部分杀毒引擎的启发式误报。每次发布均在 GitHub Actions 透明编译并提供 `SHA256SUMS.txt` 与 VirusTotal 报告，也可本地运行 `cargo build --release --locked` 自行构建。
+- **PC Bridge 的跨账号会话交接如何使用？**
+  当前远程 Muse 账号接近配额时，调用 `save_handoff` 即可将项目进度快照（`project_key`、`summary`、`next_steps`、`active_files`）写入本地桥接元数据（`data/bridge_handoffs.json`）；切换新 Muse 账号连接同一 Bridge 后调用 `load_handoff` 即可秒级恢复上下文。
+- **Muse2Grid 是否支持 macOS 和 Linux？**
+  支持。FastAPI 后端、Web 控制台、MCP 服务器与 PC Bridge 均可通过 `./setup.sh` 与 `uvicorn` 原生运行在 Windows、macOS 和 Linux 上；仅可选的系统托盘外壳（`muse2grid_tray.exe`）为 Windows 专用。
 
 ---
 

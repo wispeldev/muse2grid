@@ -1,20 +1,92 @@
-# Muse2Grid
+<div align="center">
 
-🌐 **English** · [Türkçe](README.tr.md) · [简体中文](README.zh-CN.md)
+<img src="docs/muse2grid-logo.jpg" alt="Muse2Grid Logo" width="112" />
 
-[![Version](https://img.shields.io/badge/version-v2.2.0-6366f1?style=flat-square)](https://github.com/wispeldev/muse2grid/releases)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![Rust](https://img.shields.io/badge/Rust-Tray%20App-dea584?style=flat-square&logo=rust&logoColor=black)](tray_rs/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-OpenAI%20API-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![MCP](https://img.shields.io/badge/MCP-6x%20Parallel-10b981?style=flat-square)](https://modelcontextprotocol.io/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
+<h1>Muse2Grid</h1>
 
-**Multi-account MCP Server, OpenAI-compatible Local API, and Web Console for [muse.ai](https://muse.ai/)** — built to offload heavy coding, research, file generation, image editing, and video tasks to up to **6 parallel Muse workers** from Antigravity, Cursor, or Claude Code.
+<p><strong>Two-Way Multi-Account MCP Server, OpenAI-Compatible Local API &amp; Remote PC Bridge for <a href="https://muse.ai/">muse.ai</a></strong></p>
+
+<p>
+  <strong>Outbound:</strong> Offload heavy coding, research, image editing, video, and file tasks from Antigravity, Cursor, or Claude Code to up to <strong>6 parallel Muse workers</strong>.<br />
+  <strong>Inbound:</strong> Connect web or mobile <code>muse.ai</code> back to your local PC over a 1-click Cloudflare Quick Tunnel with folder sandboxing and live PIN-protected approval.
+</p>
+
+<p>
+  🌐 <strong>English</strong> · <a href="README.tr.md">Türkçe</a> · <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p>
+  <a href="https://github.com/wispeldev/muse2grid/releases/latest">Latest Release</a> ·
+  <a href="#quick-installation">Quick Start</a> ·
+  <a href="#pc-bridge--two-way-remote-muse-connector">PC Bridge</a> ·
+  <a href="#faq">FAQ</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+<p>
+  <a href="https://github.com/wispeldev/muse2grid/releases"><img src="https://img.shields.io/github/v/release/wispeldev/muse2grid?style=flat-square&color=6366f1" alt="Latest Release" /></a>
+  <a href="https://github.com/wispeldev/muse2grid/stargazers"><img src="https://img.shields.io/github/stars/wispeldev/muse2grid?style=flat-square&color=f59e0b" alt="GitHub Stars" /></a>
+  <a href="https://github.com/wispeldev/muse2grid/releases"><img src="https://img.shields.io/github/downloads/wispeldev/muse2grid/total?style=flat-square&color=10b981" alt="Total Downloads" /></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" /></a>
+  <a href="tray_rs/"><img src="https://img.shields.io/badge/Rust-Tray%20App-dea584?style=flat-square&logo=rust&logoColor=black" alt="Rust Tray App" /></a>
+  <a href="https://modelcontextprotocol.io/"><img src="https://img.shields.io/badge/MCP-6x%20Parallel-10b981?style=flat-square" alt="MCP 6x Parallel" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square" alt="MIT License" /></a>
+</p>
+
+</div>
+
+![Muse2Grid Banner](docs/muse2grid-banner.jpg)
+
+## Security & Privacy Boundaries
+
+- **100% Local / Zero Relay:** Runs entirely on your own machine (`127.0.0.1:18610`) with your own Muse accounts — no third-party SaaS backend, telemetry, or credential relay.
+- **Hard-Blocked Secrets & Folder Sandbox:** PC Bridge only accesses explicitly allow-listed folders (`allowed_dirs`); path traversal (`../`) and sensitive files (`.env`, `accounts.json`, `pc_bridge.json`, `bridge_handoffs.json`, SSH keys, `.pem`/`.key`, `*cookie*`) are hard-blocked at the engine level.
+- **Live & Mobile PIN `/approval` + L1 Kill Switch:** Every `write_file`, `run_command`, and `dispatch_agent_task` call pauses for real-time operator approval in the Web Console or standalone PIN-protected mobile `/approval` page, backed by a 1-click **L1 Emergency Stop** kill switch.
+- **Open-Source MIT + GitHub Actions SHA-256 & VirusTotal:** `muse2grid_tray.exe` is compiled transparently on GitHub Actions from [`tray_rs/`](tray_rs/) with published `SHA256SUMS.txt` and VirusTotal scan links on every release.
+
+---
+
+## Interface Preview
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="docs/preview-pool.png"><img src="docs/preview-pool.png" alt="Account Pool" width="100%" /></a><br />
+      <sub><strong>Account Pool</strong> — Live sessions, Safe Quota Guard, Cooldown &amp; 30/30 VIP reserve</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/preview-bridge.png"><img src="docs/preview-bridge.png" alt="PC Bridge" width="100%" /></a><br />
+      <sub><strong>PC Bridge</strong> — Cloudflare Quick Tunnel, isolated tokens &amp; live approval queue</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/preview-playground.png"><img src="docs/preview-playground.png" alt="API Playground" width="100%" /></a><br />
+      <sub><strong>API Playground</strong> — Test Chat, Image &amp; Video endpoints directly against your pool</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="docs/preview-tasks.png"><img src="docs/preview-tasks.png" alt="Queue &amp; Tasks" width="100%" /></a><br />
+      <sub><strong>Queue &amp; Tasks</strong> — Real-time parallel queue strip &amp; searchable task history</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/preview-media.png"><img src="docs/preview-media.png" alt="Media &amp; Files" width="100%" /></a><br />
+      <sub><strong>Media &amp; Files</strong> — Saved images, videos &amp; generated workspace files gallery</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/preview-approval-mobile.png"><img src="docs/preview-approval-mobile.png" alt="Mobile /approval" height="240" /></a><br />
+      <sub><strong>Mobile <code>/approval</code></strong> — PIN-protected phone approval &amp; L1 Kill Switch</sub>
+    </td>
+  </tr>
+</table>
+
+> *All screenshots above use 100% anonymized demo data (`example.com` accounts, sample project paths, and mock tunnel URLs).*
+
+---
 
 ### Why Muse2Grid?
 - **Save IDE / Agent Tokens:** Offload bulk code generation, research, image/video creation, and file synthesis to your own Muse account pool — outputs are written directly to disk so your main agent stays lean.
 - **True 6x Parallelism & Safe Quota Guard:** Run up to 6 Muse accounts simultaneously with automatic cooldown rotation, **5%–100% Safe Quota Guard** (default 80%), and randomized **25–30 min** keep-alive.
-- **Zero-Clutter Native Control:** Includes an Obsidian-themed Web Console (English & Turkish) and a ~300 KB native **Rust** Windows system tray controller (0 MB Chrome RAM when stopped).
+- **Zero-Clutter Native Control:** Includes an Obsidian-themed Web Console (English, Türkçe & 简体中文) and a ~300 KB native **Rust** Windows system tray controller (0 MB Chrome RAM when stopped).
 
 ```mermaid
 flowchart LR
@@ -23,8 +95,6 @@ flowchart LR
     C --> D["muse.ai<br/>(Chat · Image · Video · Files)"]
     B -->|"Direct Disk Write +<br/>syntax_ok Metadata"| E["Your Project Folder"]
 ```
-
-![Muse2Grid Account Pool](docs/preview-pool.png)
 
 ---
 
@@ -139,8 +209,6 @@ The setup script creates `.venv`, installs `requirements.txt` + `requirements-mc
 
 ### Web Console & Step-by-Step Usage
 
-![Muse2Grid API Playground](docs/preview-playground.png)
-
 #### 1. Start the Server
 - **Windows Tray (No Terminal):** Download `muse2grid_tray.exe` from [GitHub Releases](https://github.com/wispeldev/muse2grid/releases), place it inside your `muse2grid/` folder, and double-click it. Click the dark **M** icon in your taskbar tray:
   - `1) Start in Background (Low RAM)` — starts headless Chrome silently.
@@ -187,6 +255,21 @@ Click **Pool Settings** in **Account Pool**:
   Get-FileHash .\muse2grid_tray.exe -Algorithm SHA256
   ```
 - **SmartScreen Note:** Because `muse2grid_tray.exe` is an unsigned open-source Rust binary, Windows SmartScreen may show an "Unknown publisher" prompt on first launch. Verify the SHA-256 hash against the Release or compile it locally with `cd tray_rs && cargo build --release --locked`.
+
+---
+
+## FAQ
+
+- **How does Safe Quota Guard protect my 1B bonus tokens?**
+  Muse2Grid reads each account's live weekly free-tier percentage and automatically parks accounts in **Cooldown** once they hit your threshold (default **80%**, tunable from 5% to 100%). That prevents burning non-expiring bonus tokens and automatically restores the account after the weekly reset.
+- **Can I use a VPN or per-account proxies?**
+  Yes. Muse2Grid works with a system VPN (with `NO_PROXY` automatically excluding `127.0.0.1` so local CDP never breaks) or individual HTTP/SOCKS5 proxies configured per account in **Account Pool → Proxy**.
+- **Why does Windows Defender or VirusTotal sometimes flag `muse2grid_tray.exe`?**
+  `muse2grid_tray.exe` is an unsigned open-source Rust executable without a paid EV code-signing certificate, which can trigger heuristic warnings on SmartScreen or niche AV engines. Every release binary is built cleanly on GitHub Actions with `SHA256SUMS.txt` and VirusTotal links, or you can build it locally with `cargo build --release --locked`.
+- **How does Cross-Account Session Handoff work in PC Bridge?**
+  When a remote Muse account nears its limit, it calls `save_handoff` to store a structured snapshot (`project_key`, `summary`, `next_steps`, `active_files`) in local bridge metadata (`data/bridge_handoffs.json`). Open a fresh Muse account, connect the same bridge, and call `load_handoff` to resume immediately with full context.
+- **Does Muse2Grid run on macOS and Linux?**
+  Yes. The FastAPI backend, Web Console, MCP server, and PC Bridge all run natively on Windows, macOS, and Linux via `./setup.sh` and `uvicorn`. Only the optional system-tray wrapper (`muse2grid_tray.exe`) is Windows-specific.
 
 ---
 
