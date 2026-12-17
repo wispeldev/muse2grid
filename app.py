@@ -35,7 +35,9 @@ from engine import (ESSENTIAL_COOKIES, MAX_REFERENCE_IMAGE_BYTES,
                     MAX_REFERENCE_IMAGES, MAX_REFERENCE_TOTAL_BYTES,
                     REFERENCE_MIME_EXT, MuseAuthError, MuseEngine, MuseGenerationError,
                     MuseModelRefusalError, RefImageSafetyError, reference_kind)
-from engine import MuseProxyError, MuseServiceBusyError, MuseSessionUnavailable
+from engine import (
+    MuseProxyError, MuseQuotaExhaustedError, MuseServiceBusyError, MuseSessionUnavailable,
+)
 from store import Store, account_expiry, min_expiry
 from generation_timing import QueuePolicy, QueueSettings, TaskTiming
 from proxy import normalize_server, request_proxy_context, split_proxy_url
@@ -197,7 +199,8 @@ class AccountPoolManager:
 
     def acquire(self, account_id: str | None = None, preferred_id: str | None = None,
                 rotate: bool = True, force_rotate: bool = False,
-                timeout: float | None = 60.0, record_use: bool = True) -> dict:
+                timeout: float | None = 60.0, record_use: bool = True,
+                prefer_lowest_quota: bool = False) -> dict:
         deadline = None if timeout is None else time.monotonic() + timeout
         with self.cond:
             while True:
@@ -220,6 +223,7 @@ class AccountPoolManager:
                         force_rotate=force_rotate,
                         exclude_ids=self.busy_accounts,
                         record_use=record_use,
+                        prefer_lowest_quota=prefer_lowest_quota,
                     )
                     if acc:
                         self.busy_accounts.add(acc["id"])
@@ -1367,7 +1371,8 @@ def _run_generation_locked(prompt: str, kind: str, timeout: int,
                 deadline += waited
             _generation_callback(on_queue, queued)
 
-    cur_acc = lease(account_id=account_id, preferred_id=None, rotate=True)
+    prefer_lowest = kind in ("image", "video")
+    cur_acc = lease(account_id=account_id, preferred_id=None, rotate=True, prefer_lowest_quota=prefer_lowest)
     if deadline is None:
         deadline = time.monotonic() + max(1, timeout)
     last_exc = None
@@ -1375,15 +1380,20 @@ def _run_generation_locked(prompt: str, kind: str, timeout: int,
         if on_acquired:
             on_acquired()
         # Two attempts for ordinary failures; a temporary Muse media outage
-        # (MuseServiceBusyError) earns up to BUSY_RETRIES extra attempts after a pause.
-        attempt_limit, busy_used, attempt, first_busy = 2, 0, -1, None
+        # (MuseServiceBusyError) earns up to BUSY_RETRIES extra attempts after a pause,
+        # and an account media/quota cap (MuseQuotaExhaustedError) rotates up to 2 extra accounts.
+        attempt_limit, busy_used, quota_used, attempt, first_busy = 2, 0, 0, -1, None
         while True:
             attempt += 1
             busy = isinstance(last_exc, MuseServiceBusyError)
+            quota_hit = isinstance(last_exc, MuseQuotaExhaustedError)
             if busy:
                 first_busy = first_busy or last_exc
             if busy and busy_used < BUSY_RETRIES:
                 busy_used += 1
+                attempt_limit += 1
+            if quota_hit and quota_used < 2:
+                quota_used += 1
                 attempt_limit += 1
             if attempt >= attempt_limit:
                 break
@@ -1411,7 +1421,7 @@ def _run_generation_locked(prompt: str, kind: str, timeout: int,
                     ACCOUNT_POOL.release(old_id)
                 cur_acc = None
                 try:
-                    alt = lease(rotate=True, force_rotate=True)
+                    alt = lease(rotate=True, force_rotate=True, prefer_lowest_quota=prefer_lowest)
                 except (MuseAuthError, MuseGenerationError):
                     raise last_exc
                 cur_acc = alt
@@ -1471,6 +1481,17 @@ def _record_generation_failure(cur_acc: dict, exc: Exception) -> Exception:
         store.mark(cur_acc["id"], False, str(exc))
         engine.close_current_page()
         return exc
+    if isinstance(exc, MuseQuotaExhaustedError):
+        aid = cur_acc["id"]
+        _refresh_quota_inline(aid)
+        acc = store.get_account(aid)
+        if acc and not store.is_account_in_cooldown(acc):
+            store.set_cooldown_manual(aid, "cooldown", hours=6)
+        store.mark(aid, True, f"Quota/media limit: {str(exc)[:180]}")
+        log.warning("[Quota Failover] Account %s hit media/quota limit; moved to cooldown and rotating",
+                    acc.get("label") if acc else aid)
+        engine.close_current_page()
+        return exc
     if isinstance(exc, MuseProxyError):
         store.touch_keepalive(cur_acc["id"], None, f"Proxy error: {str(exc)[:160]}")
         engine.close_current_page()
@@ -1507,14 +1528,18 @@ def models(_=Depends(auth)):
 
 # ------------------------- -------------------------
 def _image_response(req: ImageRequest, res: dict) -> dict:
-    item = {"revised_prompt": req.prompt, "url": media_url(res["filename"]),
-            "size": req.size or "auto", "kind": res["kind"], "bytes": res["size"]}
-    if req.response_format == "b64_json":
-        fpath = res.get("path") or os.path.join(CFG.media_dir, res["filename"])
-        with open(fpath, "rb") as f:
-            item["b64_json"] = base64.b64encode(f.read()).decode()
-        item.pop("url", None)
-    return {"created": int(time.time()), "data": [item]}
+    raw_items = res.get("items") or [res]
+    data_out = []
+    for it in raw_items:
+        item = {"revised_prompt": req.prompt, "url": media_url(it["filename"]),
+                "size": req.size or "auto", "kind": it["kind"], "bytes": it["size"]}
+        if req.response_format == "b64_json":
+            fpath = it.get("path") or os.path.join(CFG.media_dir, it["filename"])
+            with open(fpath, "rb") as f:
+                item["b64_json"] = base64.b64encode(f.read()).decode()
+            item.pop("url", None)
+        data_out.append(item)
+    return {"created": int(time.time()), "data": data_out}
 
 
 def _generic_upload_mime(mime: str) -> bool:
@@ -1586,11 +1611,18 @@ def _queue_image(req: ImageRequest, prompt: str, reference_images: list[str],
                 on_acquired=_on_acquired, on_account=timing.account,
                 on_queue=timing.queued, on_error=timing.error)
             # Store only media metadata, not large base64 payloads or reference credentials.
+            img_result = {**{k: res[k] for k in ("filename", "size", "kind")},
+                          "url": media_url(res["filename"])}
+            if res.get("items") and len(res["items"]) > 1:
+                img_result["items"] = [
+                    {"filename": it["filename"], "size": it["size"], "kind": it["kind"],
+                     "url": media_url(it["filename"])}
+                    for it in res["items"]
+                ]
             store.update_task(tid, status="completed", progress=100, account=acc_id,
                               **timing.finish(),
                               url=media_url(res["filename"]),
-                              result={**{k: res[k] for k in ("filename", "size", "kind")},
-                                      "url": media_url(res["filename"])})
+                              result=img_result)
         except Exception as exc:  # noqa: BLE001
             store.update_task(tid, status="failed", error=str(exc),
                               **timing.finish())
@@ -1766,13 +1798,21 @@ async def create_video(req: VideoRequest, _=Depends(auth)):
                                           reference_images=ref_images, on_acquired=_on_acquired, on_account=timing.account,
                 on_queue=timing.queued, on_error=timing.error)
             vurl = media_url(res["filename"])
+            vid_result = {"url": vurl,
+                          "filename": res["filename"],
+                          "bytes": res["size"], "kind": res["kind"]}
+            if res.get("items") and len(res["items"]) > 1:
+                vid_result["items"] = [
+                    {"url": media_url(it["filename"]),
+                     "filename": it["filename"],
+                     "bytes": it["size"], "kind": it["kind"]}
+                    for it in res["items"]
+                ]
             store.update_task(task["id"], status="completed", progress=100, account=acc_id,
                               **timing.finish(),
                               url=vurl,
                               video={"url": vurl},
-                              result={"url": vurl,
-                                      "filename": res["filename"],
-                                      "bytes": res["size"], "kind": res["kind"]})
+                              result=vid_result)
         except Exception as exc:  # noqa: BLE001
             store.update_task(task["id"], status="failed",
                               **timing.finish(), error=str(exc))

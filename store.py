@@ -378,7 +378,8 @@ class Store:
     def pick_account(self, preferred_id: str | None = None, rotate: bool = True,
                      force_rotate: bool = False, exclude_id: str | None = None,
                      exclude_ids: set[str] | list[str] | None = None,
-                     record_use: bool = True) -> dict | None:
+                     record_use: bool = True,
+                     prefer_lowest_quota: bool = False) -> dict | None:
         """Internal helper."""
         with _LOCK:
             now_ts = int(time.time())
@@ -415,7 +416,18 @@ class Store:
                         return a
             healthy = [a for a in live if a.get("ok") is not False]
             candidates = healthy if healthy else live
-            candidates.sort(key=lambda a: (a.get("last_used") or 0.0, a.get("use_count") or 0))
+            if prefer_lowest_quota:
+                def _quota_pct(acc: dict) -> int:
+                    q = acc.get("quota")
+                    if isinstance(q, dict) and q.get("weekly_used_pct") is not None:
+                        try:
+                            return int(q["weekly_used_pct"])
+                        except (TypeError, ValueError):
+                            return 0
+                    return 0
+                candidates.sort(key=lambda a: (_quota_pct(a), a.get("last_used") or 0.0, a.get("use_count") or 0))
+            else:
+                candidates.sort(key=lambda a: (a.get("last_used") or 0.0, a.get("use_count") or 0))
             acc = candidates[0]
             self._sticky_id = acc["id"]
             self._sticky_count = 1

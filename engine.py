@@ -255,6 +255,10 @@ class MuseServiceBusyError(MuseGenerationError):
     """
 
 
+class MuseQuotaExhaustedError(MuseGenerationError):
+    """This account hit a weekly, media, or rate-limit cap and should rotate to another account."""
+
+
 class RefImageSafetyError(MuseGenerationError):
     """A reference image source is forbidden by the configured input policy."""
 
@@ -1514,8 +1518,12 @@ class MuseEngine:
                 elif unsent and elapsed > 60.0:
                     raise MuseGenerationError("Prompt was not sent (%s still in textarea); aborting and rotating account" % unsent)
 
-            if re.search(r"out of credits|token limit|quota exceeded", tail, re.I):
-                raise MuseGenerationError("Account quota exhausted")
+            if self._media_quota_exhausted(tail) or (
+                cur_cnt > base_agent_cnt and not has_stop and len(atts) <= base_att_cnt
+                and self._media_quota_exhausted(cur_txt)
+            ):
+                clean_q = self._clean_model_text(cur_txt or tail)
+                raise MuseQuotaExhaustedError(f"Account media/quota limit reached: {clean_q}")
             # A Stop button is also shown for messages never acknowledged by the gateway.
             if elapsed > 30.0 and cur_cnt == base_agent_cnt and re.search(
                     r"Still sending|Delivery not confirmed", tail, re.I):
@@ -1524,6 +1532,9 @@ class MuseEngine:
 
             refusal_source = cur_txt if cur_cnt > base_agent_cnt else (
                 tail if seen_stop and not has_stop and elapsed > 20.0 else "")
+            if refusal_source and not has_stop and len(atts) <= base_att_cnt and self._media_quota_exhausted(refusal_source):
+                raise MuseQuotaExhaustedError(
+                    f"Account media/quota limit reached: {self._clean_model_text(refusal_source)}")
             refusal = self._media_refusal_text(refusal_source, expect)
             if refusal and not has_stop and len(atts) <= base_att_cnt:
                 if refusal == refusal_last:
@@ -1545,6 +1556,8 @@ class MuseEngine:
                         last_txt, txt_stable = cur_txt, 0
                     if txt_stable >= 15 and elapsed > 8.0:
                         clean = self._clean_model_text(cur_txt)
+                        if self._media_quota_exhausted(cur_txt):
+                            raise MuseQuotaExhaustedError(f"Account media/quota limit reached: {clean}")
                         if self._media_service_busy(cur_txt):
                             raise MuseServiceBusyError(
                                 f"Muse media service temporarily unavailable (upstream overload/503): {clean}")
@@ -1611,6 +1624,21 @@ class MuseEngine:
         r"country|region|policy|safety|not allowed|"
         r"credits?\b|quota|limit reached",
         re.I)
+
+    # Account-level weekly/media/rate-limit signals (English & localized).
+    _MEDIA_QUOTA_RE = re.compile(
+        r"out of credits|token limit|quota exceeded|"
+        r"reached (?:your |the )?(?:weekly |daily |hourly |free |usage |video |image |generation )?limit|"
+        r"(?:weekly|free|usage|video|image|generation) limit(?:s)?\s*(?:reached|exceeded|hit|exhausted)|"
+        r"limit reached|rate limit(?:ed)?|too many (?:videos|images|requests|generations)|"
+        r"haftalık limit|kullanım limiti|limitine ulaşt|kota doldu|kotanız doldu",
+        re.I)
+
+    @classmethod
+    def _media_quota_exhausted(cls, text: str) -> bool:
+        """True when Muse reports that this account hit a weekly, media, or rate-limit cap."""
+        clean = cls._clean_model_text(text, limit=2000)
+        return bool(clean and cls._MEDIA_QUOTA_RE.search(clean))
 
     @classmethod
     def _media_service_busy(cls, text: str) -> bool:
@@ -2784,6 +2812,148 @@ class MuseEngine:
             if upload:
                 shutil.rmtree(upload["dir"], ignore_errors=True)
 
+    def _matching_new_attachments(self, expect: str, baseline_sources: set) -> list[dict]:
+        """Return all new matching media attachments in DOM order (supports multi-clip responses)."""
+        atts = self.attachments()
+        out = []
+        seen: set[str] = set()
+        for a in atts:
+            tid = (a.get("tid") or "").lower()
+            has_video = bool(a.get("hasVideo"))
+            src = a.get("src") or ""
+            v_src = a.get("vSrc") or ""
+            if expect == "video":
+                is_match = (
+                    has_video
+                    or bool(v_src)
+                    or ("video" in tid)
+                    or src.endswith((".mp4", ".webm", ".mov"))
+                )
+                check_src = v_src if v_src else (
+                    src if (src.endswith((".mp4", ".webm", ".mov")) or "video" in tid) else ""
+                )
+            else:
+                is_match = ("image" in tid) or (not has_video and not src.endswith((".mp4", ".webm", ".mov")))
+                check_src = src
+            if not is_match or not check_src or check_src in baseline_sources or check_src in seen:
+                continue
+            seen.add(check_src)
+            out.append(a)
+        return out
+
+    def _wait_turn_settle(self, deadline: float, stop_event=None):
+        """If Muse is still streaming additional clips/images in the same turn, wait for Stop to clear."""
+        quiet = 0
+        while time.monotonic() < deadline:
+            if stop_event is not None and stop_event.is_set():
+                return
+            try:
+                has_stop = bool(self.page.js(
+                    "Boolean(document.querySelector('[data-testid=\"hatch-composer-stop-button\"]')"
+                    " || document.querySelector('button[aria-label*=\"Stop\" i]'))"
+                ))
+            except Exception:  # noqa: BLE001
+                return
+            if not has_stop:
+                quiet += 1
+                if quiet >= 2:
+                    return
+                time.sleep(0.5)
+            else:
+                quiet = 0
+                time.sleep(1.5)
+
+    def _extract_single_attachment(self, att: dict, expect: str, upload_hashes: set) -> tuple[dict | None, bool]:
+        """Extract one attachment to media_dir. Returns (item_dict, is_uploaded_ref)."""
+        data = mime = url = None
+        selected_src = (att.get("vSrc") if expect == "video" else None) or att.get("src") or ""
+        out_w, out_h = att.get("w"), att.get("h")
+        viewer_downloaded_path = None
+        if expect == "video" and not att.get("hasVideo") and not att.get("vSrc"):
+            v_full = self._full_video_src(att)
+            if v_full and v_full.get("src"):
+                try:
+                    data, mime, url = self.extract_bytes(v_full["src"], expect="video")
+                    out_w, out_h = v_full.get("w") or out_w, v_full.get("h") or out_h
+                    log.info("Fetched video from viewer %sx%s (%d bytes)", out_w, out_h, len(data))
+                except Exception as exc:  # noqa: BLE001
+                    data = mime = url = None
+                    log.warning("Direct video blob fetch from viewer failed (%s); trying '...' -> Save", exc)
+            if not data:
+                viewer_downloaded_path = self._download_from_viewer()
+            self._close_viewer()
+            if viewer_downloaded_path:
+                with open(viewer_downloaded_path, "rb") as f:
+                    digest = hashlib.sha256(f.read()).hexdigest()
+                if digest in upload_hashes:
+                    os.remove(viewer_downloaded_path)
+                    return None, True
+                ext = os.path.splitext(viewer_downloaded_path)[1].lower() or ".mp4"
+                name = f"{uuid.uuid4().hex}{ext}"
+                dst = os.path.join(self.cfg.media_dir, name)
+                shutil.move(viewer_downloaded_path, dst)
+                return ({
+                    "path": dst, "filename": name, "size": os.path.getsize(dst), "ext": ext, "mime": "video/mp4",
+                    "kind": "video", "via": "viewer-save", "attachment": att.get("tid"),
+                    "w": out_w, "h": out_h,
+                }, False)
+        full = self._full_image_src(att) if expect == "image" else None
+        if full:
+            try:
+                data, mime, url = self.extract_bytes(full["src"], expect=expect)
+                out_w, out_h = full["w"], full["h"]
+                log.info("Fetched full-res image %sx%s (chat thumbnail %sx%s)", full["w"], full["h"], att.get("w"), att.get("h"))
+            except Exception:  # noqa: BLE001
+                data = mime = url = None
+                log.warning("Failed to fetch full-res image; falling back to thumbnail")
+            self._close_viewer()
+        try:
+            if not data:
+                data, mime, url = self.extract_bytes(selected_src, expect=expect)
+        except Exception:  # noqa: BLE001
+            self._debug_dump("extract-fail")
+
+        if data and hashlib.sha256(data).hexdigest() in upload_hashes:
+            log.warning("Matched attachment is the uploaded reference; ignoring and continuing: %s", selected_src[:80])
+            return None, True
+
+        if data:
+            ext = self._pick_ext(mime, url, expect)
+            name = f"{uuid.uuid4().hex}{ext}"
+            dst = os.path.join(self.cfg.media_dir, name)
+            with open(dst, "wb") as f:
+                f.write(data)
+            kind = "video" if ext in (".mp4", ".webm", ".mov") else "image"
+            if expect == "video" and kind != "video":
+                raise MuseGenerationError(f"Expected video but extracted an image ({ext}); refusing image fallback")
+            return ({
+                "path": dst, "filename": name, "size": len(data), "ext": ext, "mime": mime,
+                "kind": kind, "via": "blob", "attachment": att.get("tid"),
+                "w": out_w, "h": out_h,
+            }, False)
+
+        path = self._download_fallback(selected_src)
+        if not path:
+            raise MuseGenerationError("Generated but failed to retrieve file")
+        with open(path, "rb") as f:
+            digest = hashlib.sha256(f.read()).hexdigest()
+        if digest in upload_hashes:
+            os.remove(path)
+            log.warning("Downloaded file matches uploaded reference; ignoring and continuing")
+            return None, True
+        ext = os.path.splitext(path)[1].lower() or ".bin"
+        name = f"{uuid.uuid4().hex}{ext}"
+        dst = os.path.join(self.cfg.media_dir, name)
+        shutil.move(path, dst)
+        kind = "video" if ext in (".mp4", ".webm", ".mov") else "image"
+        if expect == "video" and kind != "video":
+            raise MuseGenerationError(f"Expected video but downloaded an image ({ext}); refusing image fallback")
+        return ({
+            "path": dst, "filename": name, "size": os.path.getsize(dst), "ext": ext, "mime": "",
+            "kind": kind, "via": "download", "attachment": att.get("tid"),
+            "w": att.get("w"), "h": att.get("h"),
+        }, False)
+
     def _generate_attached(self, prompt: str, expect: str, deadline: float,
                            on_progress, stop_event, upload_hashes: set) -> dict:
         atts_before = self.attachments()
@@ -2802,7 +2972,6 @@ class MuseEngine:
         if sent_state not in ("clicked", "enter-sent"):
             raise MuseGenerationError("Prompt send not confirmed; generation stopped")
         os.makedirs(self.cfg.media_dir, exist_ok=True)
-        # ""
         while time.monotonic() < deadline:
             if stop_event is not None and stop_event.is_set():
                 raise MuseGenerationError("Task cancelled")
@@ -2815,96 +2984,37 @@ class MuseEngine:
                 self._debug_dump("no-attachment")
                 raise MuseGenerationError("Generation timed out; no new output appeared")
 
-            data = mime = url = None
-            selected_src = (att.get("vSrc") if expect == "video" else None) or att.get("src") or ""
-            out_w, out_h = att.get("w"), att.get("h")
-            viewer_downloaded_path = None
-            if expect == "video" and not att.get("hasVideo") and not att.get("vSrc"):
-                v_full = self._full_video_src(att)
-                if v_full and v_full.get("src"):
-                    try:
-                        data, mime, url = self.extract_bytes(v_full["src"], expect="video")
-                        out_w, out_h = v_full.get("w") or out_w, v_full.get("h") or out_h
-                        log.info("Fetched video from viewer %sx%s (%d bytes)", out_w, out_h, len(data))
-                    except Exception as exc:  # noqa: BLE001
-                        data = mime = url = None
-                        log.warning("Direct video blob fetch from viewer failed (%s); trying '...' -> Save", exc)
-                if not data:
-                    viewer_downloaded_path = self._download_from_viewer()
-                self._close_viewer()
-                if viewer_downloaded_path:
-                    with open(viewer_downloaded_path, "rb") as f:
-                        digest = hashlib.sha256(f.read()).hexdigest()
-                    if digest in upload_hashes:
-                        os.remove(viewer_downloaded_path)
-                        baseline_sources |= {att.get(k) for k in ("src", "vSrc", "iSrc") if att.get(k)}
-                        time.sleep(0.1)
-                        continue
-                    ext = os.path.splitext(viewer_downloaded_path)[1].lower() or ".mp4"
-                    name = f"{uuid.uuid4().hex}{ext}"
-                    dst = os.path.join(self.cfg.media_dir, name)
-                    shutil.move(viewer_downloaded_path, dst)
-                    return {"path": dst, "filename": name, "size": os.path.getsize(dst), "ext": ext, "mime": "video/mp4",
-                            "kind": "video", "via": "viewer-save", "attachment": att.get("tid"),
-                            "w": out_w, "h": out_h}
-            full = self._full_image_src(att) if expect == "image" else None
-            if full:
+            # Wait for the turn's Stop button to clear so multi-clip/multi-image replies finish rendering all cards.
+            self._wait_turn_settle(deadline, stop_event=stop_event)
+            candidates = self._matching_new_attachments(expect, baseline_sources) or [att]
+
+            extracted: list[dict] = []
+            saw_ref = False
+            for cand in candidates:
                 try:
-                    data, mime, url = self.extract_bytes(full["src"], expect=expect)
-                    out_w, out_h = full["w"], full["h"]
-                    log.info("Fetched full-res image %sx%s (chat thumbnail %sx%s)", full["w"], full["h"], att.get("w"), att.get("h"))
-                except Exception:  # noqa: BLE001
-                    data = mime = url = None
-                    log.warning("Failed to fetch full-res image; falling back to thumbnail")
-                self._close_viewer()
-            try:
-                if not data:
-                    data, mime, url = self.extract_bytes(selected_src, expect=expect)
-            except Exception:  # noqa: BLE001
-                self._debug_dump("extract-fail")
+                    item, is_ref = self._extract_single_attachment(cand, expect, upload_hashes)
+                except Exception as exc:  # noqa: BLE001
+                    if extracted:
+                        log.warning("Skipping extra clip after %d extracted (%s)", len(extracted), exc)
+                        continue
+                    raise
+                if is_ref:
+                    saw_ref = True
+                    baseline_sources |= {cand.get(k) for k in ("src", "vSrc", "iSrc") if cand.get(k)}
+                    continue
+                if item:
+                    extracted.append(item)
+                    baseline_sources |= {cand.get(k) for k in ("src", "vSrc", "iSrc") if cand.get(k)}
 
-            if data and hashlib.sha256(data).hexdigest() in upload_hashes:
-                log.warning("Matched attachment is the uploaded reference; ignoring and continuing: %s", selected_src[:80])
-                baseline_sources |= {att.get(k) for k in ("src", "vSrc", "iSrc") if att.get(k)}
+            if extracted:
+                primary = dict(extracted[0])
+                if len(extracted) > 1:
+                    primary["items"] = extracted
+                    log.info("Captured %d %s items from a single Muse turn", len(extracted), expect)
+                return primary
+            if saw_ref:
                 time.sleep(0.1)
                 continue
-
-            if data:
-                ext = self._pick_ext(mime, url, expect)
-                name = f"{uuid.uuid4().hex}{ext}"
-                dst = os.path.join(self.cfg.media_dir, name)
-                with open(dst, "wb") as f:
-                    f.write(data)
-                kind = "video" if ext in (".mp4", ".webm", ".mov") else "image"
-                if expect == "video" and kind != "video":
-                    raise MuseGenerationError(f"Expected video but extracted an image ({ext}); refusing image fallback")
-                return {"path": dst, "filename": name, "size": len(data), "ext": ext, "mime": mime,
-                        "kind": kind,
-                        "via": "blob", "attachment": att.get("tid"),
-                        "w": out_w, "h": out_h}
-
-            path = self._download_fallback(selected_src)
-            if not path:
-                raise MuseGenerationError("Generated but failed to retrieve file")
-            with open(path, "rb") as f:
-                digest = hashlib.sha256(f.read()).hexdigest()
-            if digest in upload_hashes:
-                os.remove(path)
-                log.warning("Downloaded file matches uploaded reference; ignoring and continuing")
-                baseline_sources |= {att.get(k) for k in ("src", "vSrc", "iSrc") if att.get(k)}
-                time.sleep(0.1)
-                continue
-            ext = os.path.splitext(path)[1].lower() or ".bin"
-            name = f"{uuid.uuid4().hex}{ext}"
-            dst = os.path.join(self.cfg.media_dir, name)
-            shutil.move(path, dst)
-            kind = "video" if ext in (".mp4", ".webm", ".mov") else "image"
-            if expect == "video" and kind != "video":
-                raise MuseGenerationError(f"Expected video but downloaded an image ({ext}); refusing image fallback")
-            return {"path": dst, "filename": name, "size": os.path.getsize(dst), "ext": ext, "mime": "",
-                    "kind": kind,
-                    "via": "download", "attachment": att.get("tid"),
-                    "w": att.get("w"), "h": att.get("h")}
         raise MuseGenerationError("Page only returned the uploaded reference; no new output")
 
     @staticmethod

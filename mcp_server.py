@@ -1562,7 +1562,24 @@ async def _poll_tasks(
                 item_out: dict[str, Any] = {"task_id": tid, "status": "completed"}
                 if tdata.get("account"):
                     item_out["account"] = tdata["account"]
-                if fname:
+                raw_sub_items = (tdata.get("result") or {}).get("items") if isinstance(tdata.get("result"), dict) else None
+                sub_fnames = [
+                    str(it.get("filename") or "").strip()
+                    for it in (raw_sub_items or [])
+                    if isinstance(it, dict) and str(it.get("filename") or "").strip()
+                ]
+                if len(sub_fnames) > 1:
+                    files_out = []
+                    for sub_i, sub_fn in enumerate(sub_fnames, 1):
+                        mat = await _materialize_media(
+                            client, sub_fn, eff_save, index=sub_i, total=len(sub_fnames), kind=kind
+                        )
+                        files_out.append(mat)
+                    if files_out:
+                        item_out.update(files_out[0])
+                        item_out["files"] = files_out
+                        item_out["count"] = len(files_out)
+                elif fname:
                     mat = await _materialize_media(client, fname, eff_save, index=eff_idx, total=eff_total, kind=kind)
                     item_out.update(mat)
                 else:
