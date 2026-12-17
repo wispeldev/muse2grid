@@ -1,11 +1,13 @@
 {
-  "version": "2.2.0",
+  "version": "2.2.1",
   "updated_at": "2026-12-17",
   "repo": "https://github.com/wispeldev/muse2grid",
   "highlights": [
+    "2.2.1: 6-language full UI, Chrome Extension & README support (English, Türkçe, 简体中文, 日本語, 한국어, Español) with 100% key parity (802 keys), plus upgraded README showcase with brand assets, Security Boundaries, 3x2 gallery & FAQ.",
     "2.2.0: PC Bridge (Two-Way Remote Muse Connector) with Streamable HTTP MCP (/mcp/bridge), 1-click Cloudflare Quick Tunnel, strict folder/secret sandbox, live & mobile PIN /approval page, L1 Emergency Kill Switch, Agent Task Inbox, Cross-Account Session Handoff (save_handoff / load_handoff), and full EN / TR / 简体中文 UI."
   ],
   "highlights_en": [
+    "2.2.1: 6-language full UI, Chrome Extension & README support (English, Türkçe, 简体中文, 日本語, 한국어, Español) with 100% key parity (802 keys), plus upgraded README showcase with brand assets, Security Boundaries, 3x2 gallery & FAQ.",
     "2.2.0: PC Bridge (Two-Way Remote Muse Connector) with Streamable HTTP MCP (/mcp/bridge), 1-click Cloudflare Quick Tunnel, strict folder/secret sandbox, live & mobile PIN /approval page, L1 Emergency Kill Switch, Agent Task Inbox, Cross-Account Session Handoff (save_handoff / load_handoff), and full EN / TR / 简体中文 UI."
   ]
 }

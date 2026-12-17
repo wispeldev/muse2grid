@@ -2,6 +2,17 @@
 
 All notable changes to **Muse2Grid** are documented in this file.
 
+## [2.2.1] - 2026-12-17
+
+### Added
+- **6-Language Full Support (`English · Türkçe · 简体中文 · 日本語 · 한국어 · Español`):** Added complete Japanese (`i18n-ja.js`), Korean (`i18n-ko.js`), and Spanish (`i18n-es.js`) translation packs to the Web Console (`admin.html`), the Chrome Cookie Importer extension (`extension/popup.html` & `popup.js`), and cross-linked localized READMEs (`README.ja.md`, `README.ko.md`, `README.es.md`).
+- **Upgraded README Showcase:** Added custom Muse2Grid brand assets (`docs/muse2grid-logo.jpg`, `docs/muse2grid-banner.jpg`), Security & Privacy Boundaries table, 3×2 anonymized v2.2 UI gallery (`docs/preview-*.png`), and an expanded FAQ across all 6 READMEs.
+
+### Fixed
+- **100% i18n Key Parity:** Patched 15 missing translation keys (`t(...)` and HTML attributes) in the existing Turkish (`i18n-tr.js`) and Simplified Chinese (`i18n-zh.js`) packs so all 5 translation packs match **802 dictionary keys + 22 HTML blocks + 60 regex patterns** with zero gaps.
+
+---
+
 ## [2.2.0] - 2026-12-17
 
 ### Added
